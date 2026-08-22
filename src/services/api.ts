@@ -1,0 +1,120 @@
+import { API_BASE_URL, TOKEN_KEY, USE_MOCK } from "@/config";
+import type {
+  DashboardSummary,
+  Employee,
+  EmployeeInput,
+  Evaluation,
+  EvaluationInput,
+  LoginResponse,
+} from "@/types";
+import * as mock from "./mock";
+
+export function getToken(): string | null {
+  if (typeof window === "undefined") return null;
+  return window.localStorage.getItem(TOKEN_KEY);
+}
+
+export class ApiError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.status = status;
+  }
+}
+
+async function request<T>(
+  path: string,
+  options: { method?: string; body?: unknown; raw?: boolean } = {},
+): Promise<T> {
+  const { method = "GET", body, raw = false } = options;
+  const headers: Record<string, string> = { Accept: "application/json" };
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  const token = getToken();
+  if (token) headers["Authorization"] = `Bearer ${token}`;
+
+  let response: Response;
+  try {
+    const init: RequestInit = { method, headers };
+    if (body !== undefined) init.body = JSON.stringify(body);
+    response = await fetch(`${API_BASE_URL}${path}`, init);
+  } catch {
+    throw new ApiError("Unable to reach the server. Please check your connection.", 0);
+  }
+
+  if (!response.ok) {
+    let message = `Request failed (${response.status})`;
+    try {
+      const data = (await response.clone().json()) as { message?: string; error?: string };
+      message = data.message ?? data.error ?? message;
+    } catch {
+      /* ignore non-JSON errors */
+    }
+    throw new ApiError(message, response.status);
+  }
+
+  if (raw) return (await response.blob()) as T;
+  if (response.status === 204) return undefined as T;
+  return (await response.json()) as T;
+}
+
+export const api = {
+  login: (email: string, password: string) =>
+    USE_MOCK
+      ? mock.login(email)
+      : request<LoginResponse>("/auth/login", { method: "POST", body: { email, password } }),
+
+  listEmployees: () =>
+    USE_MOCK ? mock.listEmployees() : request<Employee[]>("/employees"),
+
+  getEmployee: (id: string) =>
+    USE_MOCK ? mock.getEmployee(id) : request<Employee>(`/employees/${id}`),
+
+  createEmployee: (input: EmployeeInput) =>
+    USE_MOCK
+      ? mock.createEmployee(input)
+      : request<Employee>("/employees", { method: "POST", body: input }),
+
+  updateEmployee: (id: string, input: EmployeeInput) =>
+    USE_MOCK
+      ? mock.updateEmployee(id, input)
+      : request<Employee>(`/employees/${id}`, { method: "PUT", body: input }),
+
+  deleteEmployee: (id: string) =>
+    USE_MOCK ? mock.deleteEmployee(id) : request<void>(`/employees/${id}`, { method: "DELETE" }),
+
+  listEmployeeEvaluations: (id: string) =>
+    USE_MOCK
+      ? mock.listEmployeeEvaluations(id)
+      : request<Evaluation[]>(`/employees/${id}/evaluations`),
+
+  getEvaluation: (id: string) =>
+    USE_MOCK ? mock.getEvaluation(id) : request<Evaluation>(`/evaluations/${id}`),
+
+  createEvaluation: (input: EvaluationInput) =>
+    USE_MOCK
+      ? mock.createEvaluation(input)
+      : request<Evaluation>("/evaluations", { method: "POST", body: input }),
+
+  getDashboardSummary: () =>
+    USE_MOCK ? mock.getDashboardSummary() : request<DashboardSummary>("/dashboard/summary"),
+
+  downloadReport: async (evaluationId: string) => {
+    const blob = await request<Blob>(`/reports/${evaluationId}`, { raw: true });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `evaluation-${evaluationId}.pdf`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  },
+};
+
+export const queryKeys = {
+  employees: ["employees"] as const,
+  employee: (id: string) => ["employees", id] as const,
+  employeeEvaluations: (id: string) => ["employees", id, "evaluations"] as const,
+  evaluation: (id: string) => ["evaluations", id] as const,
+  dashboard: ["dashboard", "summary"] as const,
+};

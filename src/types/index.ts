@@ -1,0 +1,69 @@
+export interface User {
+  id: string;
+  name: string;
+  email: string;
+  role: string;
+}
+
+export interface LoginResponse {
+  token: string;
+  user: User;
+}
+
+export interface Employee {
+  id: string;
+  name: string;
+  email: string;
+  department: string;
+  job_title: string;
+  created_at: string;
+  updated_at: string;
+  latest_score?: number | null | undefined;
+}
+
+export interface DimensionScore {
+  id: string;
+  evaluation_id: string;
+  dimension_name: string;
+  score: number;
+  comment?: string | undefined;
+  weight: number;
+}
+
+export interface Evaluation {
+  id: string;
+  employee_id: string;
+  employee_name?: string | undefined;
+  evaluation_date: string;
+  overall_score: number;
+  overall_percentage: number;
+  overall_comment?: string | undefined;
+  dimensions: DimensionScore[];
+  created_by: string;
+  created_at: string;
+}
+
+export interface DashboardSummary {
+  total_employees: number;
+  average_score: number;
+  evaluation_count: number;
+  department_breakdown: {
+    department: string;
+    average_score: number;
+    employee_count: number;
+  }[];
+}
+
+export interface EmployeeInput {
+  name: string;
+  email: string;
+  department: string;
+  job_title: string;
+}
+
+export interface EvaluationInput {
+  employee_id: string;
+  evaluation_date: string;
+  dimensions: { dimension_name: string; score: number; comment?: string | undefined }[];
+  overall_comment?: string | undefined;
+}
