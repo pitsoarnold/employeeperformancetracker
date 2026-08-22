@@ -34,11 +34,9 @@ async function request<T>(
 
   let response: Response;
   try {
-    response = await fetch(`${API_BASE_URL}${path}`, {
-      method,
-      headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
-    });
+    const init: RequestInit = { method, headers };
+    if (body !== undefined) init.body = JSON.stringify(body);
+    response = await fetch(`${API_BASE_URL}${path}`, init);
   } catch {
     throw new ApiError("Unable to reach the server. Please check your connection.", 0);
   }
@@ -62,7 +60,7 @@ async function request<T>(
 export const api = {
   login: (email: string, password: string) =>
     USE_MOCK
-      ? mock.login(email, password)
+      ? mock.login(email)
       : request<LoginResponse>("/auth/login", { method: "POST", body: { email, password } }),
 
   listEmployees: () =>
