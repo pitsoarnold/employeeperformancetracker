@@ -1,24 +1,42 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { useEffect } from "react";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { Loader2 } from "lucide-react";
+import { useAuth } from "@/context/AuthContext";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  ssr: false,
+  head: () => ({
+    meta: [
+      { title: "WPS Employee Performance Tracker" },
+      {
+        name: "description",
+        content:
+          "Evaluate employees across nine performance dimensions, track scores and export reports.",
+      },
+      { property: "og:title", content: "WPS Employee Performance Tracker" },
+      {
+        property: "og:description",
+        content:
+          "Evaluate employees across nine performance dimensions, track scores and export reports.",
+      },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
+  const navigate = useNavigate();
+  const { isAuthenticated, isReady } = useAuth();
+
+  useEffect(() => {
+    if (!isReady) return;
+    void navigate({ to: isAuthenticated ? "/dashboard" : "/login", replace: true });
+  }, [isReady, isAuthenticated, navigate]);
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="bg-background flex min-h-screen items-center justify-center">
+      <Loader2 className="text-muted-foreground size-6 animate-spin" />
+      <span className="sr-only">Loading WPS Employee Performance Tracker</span>
     </div>
   );
 }

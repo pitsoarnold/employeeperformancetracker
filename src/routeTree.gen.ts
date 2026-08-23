@@ -10,33 +10,143 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ShellRouteImport } from './routes/_shell'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as ShellDashboardRouteImport } from './routes/_shell.dashboard'
+import { Route as ShellEmployeesIndexRouteImport } from './routes/_shell.employees.index'
+import { Route as ShellEmployeesNewRouteImport } from './routes/_shell.employees.new'
+import { Route as ShellEvaluationsIdRouteImport } from './routes/_shell.evaluations.$id'
+import { Route as ShellEmployeesIdIndexRouteImport } from './routes/_shell.employees.$id.index'
+import { Route as ShellEmployeesIdEditRouteImport } from './routes/_shell.employees.$id.edit'
+import { Route as ShellEmployeesIdEvaluateRouteImport } from './routes/_shell.employees.$id.evaluate'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ShellRoute = ShellRouteImport.update({
+  id: '/_shell',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShellDashboardRoute = ShellDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => ShellRoute,
+} as any)
+const ShellEmployeesIndexRoute = ShellEmployeesIndexRouteImport.update({
+  id: '/employees/',
+  path: '/employees/',
+  getParentRoute: () => ShellRoute,
+} as any)
+const ShellEmployeesNewRoute = ShellEmployeesNewRouteImport.update({
+  id: '/employees/new',
+  path: '/employees/new',
+  getParentRoute: () => ShellRoute,
+} as any)
+const ShellEvaluationsIdRoute = ShellEvaluationsIdRouteImport.update({
+  id: '/evaluations/$id',
+  path: '/evaluations/$id',
+  getParentRoute: () => ShellRoute,
+} as any)
+const ShellEmployeesIdIndexRoute = ShellEmployeesIdIndexRouteImport.update({
+  id: '/employees/$id/',
+  path: '/employees/$id/',
+  getParentRoute: () => ShellRoute,
+} as any)
+const ShellEmployeesIdEditRoute = ShellEmployeesIdEditRouteImport.update({
+  id: '/employees/$id/edit',
+  path: '/employees/$id/edit',
+  getParentRoute: () => ShellRoute,
+} as any)
+const ShellEmployeesIdEvaluateRoute =
+  ShellEmployeesIdEvaluateRouteImport.update({
+    id: '/employees/$id/evaluate',
+    path: '/employees/$id/evaluate',
+    getParentRoute: () => ShellRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/login': typeof LoginRoute
+  '/dashboard': typeof ShellDashboardRoute
+  '/employees/new': typeof ShellEmployeesNewRoute
+  '/evaluations/$id': typeof ShellEvaluationsIdRoute
+  '/employees/': typeof ShellEmployeesIndexRoute
+  '/employees/$id/edit': typeof ShellEmployeesIdEditRoute
+  '/employees/$id/evaluate': typeof ShellEmployeesIdEvaluateRoute
+  '/employees/$id/': typeof ShellEmployeesIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/login': typeof LoginRoute
+  '/dashboard': typeof ShellDashboardRoute
+  '/employees/new': typeof ShellEmployeesNewRoute
+  '/evaluations/$id': typeof ShellEvaluationsIdRoute
+  '/employees': typeof ShellEmployeesIndexRoute
+  '/employees/$id/edit': typeof ShellEmployeesIdEditRoute
+  '/employees/$id/evaluate': typeof ShellEmployeesIdEvaluateRoute
+  '/employees/$id': typeof ShellEmployeesIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_shell': typeof ShellRouteWithChildren
+  '/login': typeof LoginRoute
+  '/_shell/dashboard': typeof ShellDashboardRoute
+  '/_shell/employees/new': typeof ShellEmployeesNewRoute
+  '/_shell/evaluations/$id': typeof ShellEvaluationsIdRoute
+  '/_shell/employees/': typeof ShellEmployeesIndexRoute
+  '/_shell/employees/$id/edit': typeof ShellEmployeesIdEditRoute
+  '/_shell/employees/$id/evaluate': typeof ShellEmployeesIdEvaluateRoute
+  '/_shell/employees/$id/': typeof ShellEmployeesIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/login'
+    | '/dashboard'
+    | '/employees/new'
+    | '/evaluations/$id'
+    | '/employees/'
+    | '/employees/$id/edit'
+    | '/employees/$id/evaluate'
+    | '/employees/$id/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/login'
+    | '/dashboard'
+    | '/employees/new'
+    | '/evaluations/$id'
+    | '/employees'
+    | '/employees/$id/edit'
+    | '/employees/$id/evaluate'
+    | '/employees/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/_shell'
+    | '/login'
+    | '/_shell/dashboard'
+    | '/_shell/employees/new'
+    | '/_shell/evaluations/$id'
+    | '/_shell/employees/'
+    | '/_shell/employees/$id/edit'
+    | '/_shell/employees/$id/evaluate'
+    | '/_shell/employees/$id/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ShellRoute: typeof ShellRouteWithChildren
+  LoginRoute: typeof LoginRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +158,98 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_shell': {
+      id: '/_shell'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof ShellRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_shell/dashboard': {
+      id: '/_shell/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof ShellDashboardRouteImport
+      parentRoute: typeof ShellRoute
+    }
+    '/_shell/employees/': {
+      id: '/_shell/employees/'
+      path: '/employees'
+      fullPath: '/employees/'
+      preLoaderRoute: typeof ShellEmployeesIndexRouteImport
+      parentRoute: typeof ShellRoute
+    }
+    '/_shell/employees/new': {
+      id: '/_shell/employees/new'
+      path: '/employees/new'
+      fullPath: '/employees/new'
+      preLoaderRoute: typeof ShellEmployeesNewRouteImport
+      parentRoute: typeof ShellRoute
+    }
+    '/_shell/evaluations/$id': {
+      id: '/_shell/evaluations/$id'
+      path: '/evaluations/$id'
+      fullPath: '/evaluations/$id'
+      preLoaderRoute: typeof ShellEvaluationsIdRouteImport
+      parentRoute: typeof ShellRoute
+    }
+    '/_shell/employees/$id/': {
+      id: '/_shell/employees/$id/'
+      path: '/employees/$id'
+      fullPath: '/employees/$id/'
+      preLoaderRoute: typeof ShellEmployeesIdIndexRouteImport
+      parentRoute: typeof ShellRoute
+    }
+    '/_shell/employees/$id/edit': {
+      id: '/_shell/employees/$id/edit'
+      path: '/employees/$id/edit'
+      fullPath: '/employees/$id/edit'
+      preLoaderRoute: typeof ShellEmployeesIdEditRouteImport
+      parentRoute: typeof ShellRoute
+    }
+    '/_shell/employees/$id/evaluate': {
+      id: '/_shell/employees/$id/evaluate'
+      path: '/employees/$id/evaluate'
+      fullPath: '/employees/$id/evaluate'
+      preLoaderRoute: typeof ShellEmployeesIdEvaluateRouteImport
+      parentRoute: typeof ShellRoute
+    }
   }
 }
 
+interface ShellRouteChildren {
+  ShellDashboardRoute: typeof ShellDashboardRoute
+  ShellEmployeesNewRoute: typeof ShellEmployeesNewRoute
+  ShellEvaluationsIdRoute: typeof ShellEvaluationsIdRoute
+  ShellEmployeesIndexRoute: typeof ShellEmployeesIndexRoute
+  ShellEmployeesIdEditRoute: typeof ShellEmployeesIdEditRoute
+  ShellEmployeesIdEvaluateRoute: typeof ShellEmployeesIdEvaluateRoute
+  ShellEmployeesIdIndexRoute: typeof ShellEmployeesIdIndexRoute
+}
+
+const ShellRouteChildren: ShellRouteChildren = {
+  ShellDashboardRoute: ShellDashboardRoute,
+  ShellEmployeesNewRoute: ShellEmployeesNewRoute,
+  ShellEvaluationsIdRoute: ShellEvaluationsIdRoute,
+  ShellEmployeesIndexRoute: ShellEmployeesIndexRoute,
+  ShellEmployeesIdEditRoute: ShellEmployeesIdEditRoute,
+  ShellEmployeesIdEvaluateRoute: ShellEmployeesIdEvaluateRoute,
+  ShellEmployeesIdIndexRoute: ShellEmployeesIdIndexRoute,
+}
+
+const ShellRouteWithChildren = ShellRoute._addFileChildren(ShellRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ShellRoute: ShellRouteWithChildren,
+  LoginRoute: LoginRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
