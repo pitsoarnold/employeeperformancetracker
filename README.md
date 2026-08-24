@@ -1,4 +1,4 @@
-# People Growth Hub
+# EMPLOYEE PERFORMANCE TRACKER
 
 Build a complete employee performance tracker frontend for a desktop-style web app using Vite + React + TypeScript + Tailwind CSS. Use React Router for client-side routing. Do not use Supabase or any backend-as-a-service. The app will be wrapped later in Tauri, so use only static/client-side code, no server-side rendering. Use a clean, professional HR/enterprise UI.
 
