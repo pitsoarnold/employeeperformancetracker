@@ -1,0 +1,127 @@
+from sqlalchemy.orm import Session
+from sqlalchemy import func
+from typing import List, Optional
+from app import models, schemas
+from app.auth import get_password_hash
+
+# ---------- User (Admin) ----------
+def get_user_by_email(db: Session, email: str):
+    return db.query(models.AdminUser).filter(models.AdminUser.email == email).first()
+
+def create_admin_user(db: Session, email: str, password: str):
+    hashed = get_password_hash(password)
+    db_user = models.AdminUser(email=email, hashed_password=hashed)
+    db.add(db_user)
+    db.commit()
+    db.refresh(db_user)
+    return db_user
+
+# ---------- Employee ----------
+def get_employee(db: Session, employee_id: int):
+    return db.query(models.Employee).filter(models.Employee.id == employee_id, models.Employee.is_active == True).first()
+
+def get_employees(db: Session, skip: int = 0, limit: int = 100):
+    return db.query(models.Employee).filter(models.Employee.is_active == True).offset(skip).limit(limit).all()
+
+def create_employee(db: Session, employee: schemas.EmployeeCreate):
+    db_employee = models.Employee(**employee.dict())
+    db.add(db_employee)
+    db.commit()
+    db.refresh(db_employee)
+    return db_employee
+
+def update_employee(db: Session, employee_id: int, employee_update: schemas.EmployeeUpdate):
+    db_employee = get_employee(db, employee_id)
+    if not db_employee:
+        return None
+    update_data = employee_update.dict(exclude_unset=True)
+    for key, value in update_data.items():
+        setattr(db_employee, key, value)
+    db.commit()
+    db.refresh(db_employee)
+    return db_employee
+
+def soft_delete_employee(db: Session, employee_id: int):
+    db_employee = get_employee(db, employee_id)
+    if not db_employee:
+        return None
+    db_employee.is_active = False
+    db.commit()
+    return db_employee
+
+# ---------- Evaluation ----------
+def calculate_overall(dimensions: List[schemas.DimensionScoreCreate]):
+    total_weight = sum(d.weight for d in dimensions)
+    weighted_sum = sum(d.score * d.weight for d in dimensions)
+    overall_score = weighted_sum / total_weight if total_weight > 0 else 0
+    overall_percentage = overall_score * 20
+    return overall_score, overall_percentage
+
+def create_evaluation(db: Session, eval_data: schemas.EvaluationCreate, created_by: str):
+    # Validate employee exists and active
+    employee = get_employee(db, eval_data.employee_id)
+    if not employee:
+        return None
+
+    overall_score, overall_percentage = calculate_overall(eval_data.dimensions)
+
+    db_eval = models.Evaluation(
+        employee_id=eval_data.employee_id,
+        evaluation_date=eval_data.evaluation_date,
+        overall_score=overall_score,
+        overall_percentage=overall_percentage,
+        overall_comment=eval_data.overall_comment,
+        created_by=created_by
+    )
+    db.add(db_eval)
+    db.flush()  # to get the evaluation id
+
+    for dim in eval_data.dimensions:
+        db_dim = models.DimensionScore(
+            evaluation_id=db_eval.id,
+            dimension_name=dim.dimension_name,
+            score=dim.score,
+            comment=dim.comment,
+            weight=dim.weight
+        )
+        db.add(db_dim)
+
+    db.commit()
+    db.refresh(db_eval)
+    return db_eval
+
+def get_evaluations_for_employee(db: Session, employee_id: int):
+    return db.query(models.Evaluation).filter(models.Evaluation.employee_id == employee_id).all()
+
+def get_evaluation(db: Session, evaluation_id: int):
+    return db.query(models.Evaluation).filter(models.Evaluation.id == evaluation_id).first()
+
+# ---------- Dashboard ----------
+def get_dashboard_summary(db: Session):
+    total_employees = db.query(models.Employee).filter(models.Employee.is_active == True).count()
+    evaluation_count = db.query(models.Evaluation).count()
+    avg_score = db.query(func.avg(models.Evaluation.overall_score)).scalar() or 0.0
+
+    # Department breakdown
+    dept_stats = db.query(
+        models.Employee.department,
+        func.avg(models.Evaluation.overall_score).label("avg_score"),
+        func.count(func.distinct(models.Employee.id)).label("emp_count")
+    ).join(models.Evaluation, models.Employee.id == models.Evaluation.employee_id)\
+     .filter(models.Employee.is_active == True)\
+     .group_by(models.Employee.department).all()
+
+    dept_breakdown = [
+        schemas.DepartmentBreakdown(
+            department=dept,
+            average_score=avg,
+            employee_count=count
+        ) for dept, avg, count in dept_stats
+    ]
+
+    return schemas.DashboardSummary(
+        total_employees=total_employees,
+        average_score=avg_score,
+        evaluation_count=evaluation_count,
+        department_breakdown=dept_breakdown
+    )
