@@ -11,10 +11,15 @@ Base.metadata.create_all(bind=engine)
 def seed_admin():
     db = SessionLocal()
     try:
-        admin = crud.get_user_by_email(db, "admin@wps.local")
-        if not admin:
-            crud.create_admin_user(db, email="admin@wps.local", password="password")
+        existing = db.query(models.AdminUser).filter(models.AdminUser.email == "admin@wps.com").first()
+        if not existing:
+            crud.create_admin_user(db, email="admin@wps.com", password="password")
             print("Admin user created.")
+        else:
+            print("Admin user already exists. Skipping seed.")
+    except Exception as e:
+        db.rollback()
+        print(f"Seed skipped or failed: {e}")
     finally:
         db.close()
 

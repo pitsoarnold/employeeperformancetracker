@@ -2,7 +2,7 @@ from sqlalchemy.orm import Session
 from sqlalchemy import func
 from typing import List, Optional
 from app import models, schemas
-from app.auth import get_password_hash
+from app.security import get_password_hash  # <-- Changed import
 
 # ---------- User (Admin) ----------
 def get_user_by_email(db: Session, email: str):

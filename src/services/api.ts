@@ -58,10 +58,17 @@ async function request<T>(
 }
 
 export const api = {
-  login: (email: string, password: string) =>
-    USE_MOCK
-      ? mock.login(email)
-      : request<LoginResponse>("/auth/login", { method: "POST", body: { email, password } }),
+login: async (email: string, password: string) => {
+  if (USE_MOCK) return mock.login(email);
+  const response = await request<{ access_token: string; token_type: string }>("/auth/login", {
+    method: "POST",
+    body: { email, password },
+  });
+  return {
+    token: response.access_token,
+    user: { email },
+  };
+},
 
   listEmployees: () =>
     USE_MOCK ? mock.listEmployees() : request<Employee[]>("/employees"),

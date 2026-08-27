@@ -1,0 +1,30 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Start Backend",
+      "type": "shell",
+      "command": "cd backend && venv312\\Scripts\\activate && uvicorn app.main:app --reload --port 8000",
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Start Frontend",
+      "type": "shell",
+      "command": "npm run dev",
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Start Both (Dev)",
+      "dependsOn": ["Start Backend", "Start Frontend"],
+      "dependsOrder": "parallel",
+      "problemMatcher": []
+    },
+    {
+      "label": "Test Login API",
+      "type": "shell",
+      "command": "curl -X POST http://localhost:8000/api/auth/login -H \"Content-Type: application/json\" -d \"{\\\"email\\\":\\\"admin@wps.com\\\",\\\"password\\\":\\\"password\\\"}\""
+    }
+  ]
+}

@@ -32,7 +32,7 @@ export function LoginPage() {
     setSubmitting(true);
     try {
       await login(email.trim(), password);
-      await navigate({ to: "/dashboard" });
+      setTimeout(() => navigate({ to: "/dashboard" }), 0);
     } catch (error) {
       setApiError(error instanceof Error ? error.message : "Sign in failed");
     } finally {
@@ -97,7 +97,7 @@ export function LoginPage() {
           </Button>
 
           <p className="text-muted-foreground text-center text-xs">
-            Demo credentials: admin@wps.local / password
+            Demo credentials: admin@wps.com / password
           </p>
         </form>
       </Card>
