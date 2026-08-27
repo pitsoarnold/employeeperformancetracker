@@ -8,13 +8,13 @@ from app.models import AdminUser
 
 router = APIRouter(prefix="/api/employees", tags=["employees"])
 
-@router.get("/", response_model=List[schemas.EmployeeOut])
+@router.get("", response_model=List[schemas.EmployeeOut])
 def list_employees(skip: int = 0, limit: int = 100, db: Session = Depends(get_db),
                    current_user: AdminUser = Depends(get_current_user)):
     employees = crud.get_employees(db, skip=skip, limit=limit)
     return employees
 
-@router.post("/", response_model=schemas.EmployeeOut, status_code=status.HTTP_201_CREATED)
+@router.post("", response_model=schemas.EmployeeOut, status_code=status.HTTP_201_CREATED)
 def create_employee(employee: schemas.EmployeeCreate, db: Session = Depends(get_db),
                     current_user: AdminUser = Depends(get_current_user)):
     db_employee = crud.create_employee(db, employee)
