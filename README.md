@@ -1,9 +1,31 @@
 # EMPLOYEE PERFORMANCE TRACKER
 
-Build a complete employee performance tracker frontend for a desktop-style web app using Vite + React + TypeScript + Tailwind CSS. Use React Router for client-side routing. Do not use Supabase or any backend-as-a-service. The app will be wrapped later in Tauri, so use only static/client-side code, no server-side rendering. Use a clean, professional HR/enterprise UI.
+WPS Employee Performance Tracker
+A lightweight desktop-style web application that replaces the Excel performance evaluation spreadsheet. It maintains the nine‑dimension evaluation framework, automates scoring, tracks history, and provides a professional dashboard and PDF reports.
 
-App name: WPS Employee Performance Tracker
+Features
+Employee Profiles – Store name, email, department, and job title.
 
+Evaluations – Nine‑dimension scoring (1–5) with comments and automatic weighted average.
+
+Dashboard – Total employees, average score, evaluation count, and department breakdown.
+
+History – Full evaluation history per employee.
+
+PDF Reports – Generate downloadable evaluation reports.
+
+Authentication – JWT‑based login with password hashing.
+
+Data Persistence – SQLite database with automatic backups.
+
+Audit Trail – Created/updated timestamps and soft deletes.
+
+Tech Stack
+Layer	Technology
+Frontend	React, Vite, TypeScript, Tailwind CSS, TanStack Router, TanStack Query
+Backend	FastAPI, SQLAlchemy, SQLite, Pydantic
+Auth	JWT (python‑jose), bcrypt
+Testing	Playwright, pytest (optional)
 ## Overall Requirements
 - All data comes from a REST API at base URL http://localhost:8000/api (configurable via a single constant in src/config.ts).
 - Use axios (or fetch) inside an API client module (src/services/api.ts) that handles:
