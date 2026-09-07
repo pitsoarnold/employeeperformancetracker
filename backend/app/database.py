@@ -1,14 +1,29 @@
 import os
 import shutil
 from datetime import datetime
+from pathlib import Path
+
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, declarative_base
 
-DATABASE_URL = "sqlite:///./wps.db"
-BACKUP_DIR = "backups"
+# Determine a user-writable data directory.
+# On Windows: %APPDATA%\WPSPerformanceTracker
+# On macOS/Linux: ~/.wps_performance_tracker
+if os.name == 'nt':  # Windows
+    DATA_DIR = Path(os.environ.get('APPDATA', Path.home())) / 'WPSPerformanceTracker'
+else:
+    DATA_DIR = Path.home() / '.wps_performance_tracker'
 
-# Ensure backup directory exists
-os.makedirs(BACKUP_DIR, exist_ok=True)
+# Ensure the data directory exists
+DATA_DIR.mkdir(parents=True, exist_ok=True)
+
+# Database file inside the data directory
+DB_PATH = DATA_DIR / 'wps.db'
+DATABASE_URL = f"sqlite:///{DB_PATH}"
+
+# Backup directory inside the data directory
+BACKUP_DIR = DATA_DIR / 'backups'
+BACKUP_DIR.mkdir(parents=True, exist_ok=True)
 
 engine = create_engine(
     DATABASE_URL,
@@ -27,12 +42,12 @@ def get_db():
         db.close()
 
 def backup_database():
-    """Copy the SQLite file to backups folder with timestamp."""
-    if os.path.exists("wps.db"):
+    """Copy the SQLite file to the backups folder with a timestamp."""
+    if DB_PATH.exists():
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         backup_filename = f"wps_backup_{timestamp}.db"
-        backup_path = os.path.join(BACKUP_DIR, backup_filename)
-        shutil.copy2("wps.db", backup_path)
+        backup_path = BACKUP_DIR / backup_filename
+        shutil.copy2(DB_PATH, backup_path)
         return backup_path
     return None
 
