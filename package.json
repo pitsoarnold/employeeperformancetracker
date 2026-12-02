@@ -18,22 +18,31 @@
     "electron:dist": "electron-builder"
   },
   "build": {
-  "appId": "com.wps.performancetracker",
-  "productName": "WPS Employee Performance Tracker",
-  "directories": {
-  "output": "C:/wps-build"
+    "appId": "com.wps.performancetracker",
+    "productName": "WPS Employee Performance Tracker",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "electron/**/*",
+      ".output/server/**/*",
+      ".output/public/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "backend/dist/wps-backend.exe",
+        "to": "backend/wps-backend.exe"
+      }
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true
+    }
   },
-  "files": [
-    "electron/**/*"
-  ],
-  "win": {
-    "target": "nsis"
-  },
-  "nsis": {
-    "oneClick": false,
-    "allowToChangeInstallationDirectory": true
-  }
-},
   "overrides": {
     "rolldown": "1.2.1"
   },
