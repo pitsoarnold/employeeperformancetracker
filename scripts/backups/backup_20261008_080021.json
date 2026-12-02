@@ -1,0 +1,91 @@
+{
+  "employees": [
+    {
+      "name": "Bataung Pitso",
+      "email": "pitsoarnold@gmail.com",
+      "department": "HR",
+      "job_title": "HR Manager",
+      "id": 1,
+      "is_active": true,
+      "created_at": "2026-10-08T05:17:32",
+      "updated_at": null
+    }
+  ],
+  "evaluations": [
+    {
+      "id": 1,
+      "employee_id": 1,
+      "evaluation_date": "2026-10-08",
+      "overall_score": 3.2222222222222223,
+      "overall_percentage": 64.44444444444444,
+      "overall_comment": null,
+      "created_by": "admin@wps.com",
+      "created_at": "2026-10-08T05:18:07",
+      "dimensions": [
+        {
+          "id": 1,
+          "dimension_name": "Outcomes and Impact",
+          "score": 2,
+          "comment": null,
+          "weight": 1.0
+        },
+        {
+          "id": 2,
+          "dimension_name": "Communication and responsiveness",
+          "score": 3,
+          "comment": null,
+          "weight": 1.0
+        },
+        {
+          "id": 3,
+          "dimension_name": "Collaboration and team Engagement",
+          "score": 3,
+          "comment": null,
+          "weight": 1.0
+        },
+        {
+          "id": 4,
+          "dimension_name": "Use of Digital Tools",
+          "score": 3,
+          "comment": null,
+          "weight": 1.0
+        },
+        {
+          "id": 5,
+          "dimension_name": "Autonomy and self Management",
+          "score": 3,
+          "comment": null,
+          "weight": 1.0
+        },
+        {
+          "id": 6,
+          "dimension_name": "Growth, feedback and Next Steps",
+          "score": 3,
+          "comment": null,
+          "weight": 1.0
+        },
+        {
+          "id": 7,
+          "dimension_name": "Problem Solving skills",
+          "score": 4,
+          "comment": null,
+          "weight": 1.0
+        },
+        {
+          "id": 8,
+          "dimension_name": "Decisions Making skills",
+          "score": 5,
+          "comment": null,
+          "weight": 1.0
+        },
+        {
+          "id": 9,
+          "dimension_name": "adaptability to change",
+          "score": 3,
+          "comment": null,
+          "weight": 1.0
+        }
+      ]
+    }
+  ]
+}
