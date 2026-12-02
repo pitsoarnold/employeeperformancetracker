@@ -3,6 +3,7 @@ import { Outlet, createFileRoute, useNavigate, useRouterState } from "@tanstack/
 import { Loader2 } from "lucide-react";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Topbar } from "@/components/layout/Topbar";
+import { WpsAssistant } from "@/components/WpsAssistant";
 import { useAuth } from "@/context/AuthContext";
 
 export const Route = createFileRoute("/_shell")({
@@ -56,6 +57,7 @@ function ShellLayout() {
         <main className="p-4 md:p-6">
           <Outlet />
         </main>
+        <WpsAssistant />
       </div>
     </div>
   );
