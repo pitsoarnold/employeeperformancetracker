@@ -44,8 +44,12 @@ async function request<T>(
   if (!response.ok) {
     let message = `Request failed (${response.status})`;
     try {
-      const data = (await response.clone().json()) as { message?: string; error?: string };
-      message = data.message ?? data.error ?? message;
+      const data = (await response.clone().json()) as {
+        message?: string;
+        error?: string;
+        detail?: string;
+      };
+      message = data.message ?? data.error ?? data.detail ?? message;
     } catch {
       /* ignore non-JSON errors */
     }
@@ -58,17 +62,18 @@ async function request<T>(
 }
 
 export const api = {
-login: async (email: string, password: string) => {
-  if (USE_MOCK) return mock.login(email);
-  const response = await request<{ access_token: string; token_type: string }>("/auth/login", {
-    method: "POST",
-    body: { email, password },
-  });
-  return {
-    token: response.access_token,
-    user: { email },
-  };
-},
+  login: async (email: string, password: string) => {
+    if (USE_MOCK) return mock.login(email);
+    const response = await request<{
+      access_token: string;
+      token_type: string;
+      user: LoginResponse["user"];
+    }>("/auth/login", {
+      method: "POST",
+      body: { email, password },
+    });
+    return { token: response.access_token, user: response.user };
+  },
 
   listEmployees: () =>
     USE_MOCK ? mock.listEmployees() : request<Employee[]>("/employees"),

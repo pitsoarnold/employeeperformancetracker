@@ -7,10 +7,16 @@ class LoginRequest(BaseModel):
     email: EmailStr
     password: str
 
+class AuthenticatedUser(BaseModel):
+    id: str
+    name: str
+    email: EmailStr
+    role: str
+
 class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
-    user: dict  # simplified, normally we'd have a User model
+    user: AuthenticatedUser
 
 # ---------- Employee ----------
 class EmployeeBase(BaseModel):

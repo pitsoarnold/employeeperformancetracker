@@ -8,9 +8,22 @@ from app.security import get_password_hash  # <-- Changed import
 def get_user_by_email(db: Session, email: str):
     return db.query(models.AdminUser).filter(models.AdminUser.email == email).first()
 
-def create_admin_user(db: Session, email: str, password: str):
+def create_admin_user(
+    db: Session,
+    email: str,
+    password: str,
+    full_name: str = "",
+    role: str = "admin",
+    is_approved: bool = True,
+):
     hashed = get_password_hash(password)
-    db_user = models.AdminUser(email=email, hashed_password=hashed)
+    db_user = models.AdminUser(
+        email=email,
+        hashed_password=hashed,
+        full_name=full_name,
+        role=role,
+        is_approved=is_approved,
+    )
     db.add(db_user)
     db.commit()
     db.refresh(db_user)
@@ -51,8 +64,11 @@ def soft_delete_employee(db: Session, employee_id: int):
 
 # ---------- Evaluation ----------
 def calculate_overall(dimensions: List[schemas.DimensionScoreCreate]):
-    total_weight = sum(d.weight for d in dimensions)
-    weighted_sum = sum(d.score * d.weight for d in dimensions)
+    def value(dimension, key: str, default: float = 1.0):
+        return dimension.get(key, default) if isinstance(dimension, dict) else getattr(dimension, key, default)
+
+    total_weight = sum(value(d, "weight") for d in dimensions)
+    weighted_sum = sum(value(d, "score") * value(d, "weight") for d in dimensions)
     overall_score = weighted_sum / total_weight if total_weight > 0 else 0
     overall_percentage = overall_score * 20
     return overall_score, overall_percentage

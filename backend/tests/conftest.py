@@ -12,6 +12,7 @@ sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from app.database import Base, get_db
 from app.main import app
 from app import models
+from app.crud import create_admin_user
 
 # Create in-memory SQLite database for testing
 TEST_DATABASE_URL = "sqlite:///:memory:"
@@ -34,6 +35,14 @@ def db_session():
 
 @pytest.fixture(scope="function")
 def client(db_session):
+    create_admin_user(
+        db_session,
+        email="admin@wps.com",
+        password="password",
+        full_name="WPS Administrator",
+        role="admin",
+    )
+
     def override_get_db():
         try:
             yield db_session
@@ -47,6 +56,6 @@ def client(db_session):
 @pytest.fixture(scope="function")
 def auth_headers(client):
     # Login as admin (seeded in main)
-    response = client.post("/api/auth/login", json={"email": "admin@wps.local", "password": "password"})
+    response = client.post("/api/auth/login", json={"email": "admin@wps.com", "password": "password"})
     token = response.json()["access_token"]
     return {"Authorization": f"Bearer {token}"}

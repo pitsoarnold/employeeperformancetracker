@@ -1,11 +1,24 @@
+import os
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import inspect, text
 from app.database import engine, Base, SessionLocal
 from app.routers import auth, employees, evaluations, dashboard, reports
 from app import models, crud
 
 # Create tables
 Base.metadata.create_all(bind=engine)
+user_columns = {column["name"] for column in inspect(engine).get_columns("admin_users")}
+with engine.begin() as connection:
+    if "full_name" not in user_columns:
+        connection.execute(text("ALTER TABLE admin_users ADD COLUMN full_name VARCHAR NOT NULL DEFAULT ''"))
+    if "role" not in user_columns:
+        connection.execute(text("ALTER TABLE admin_users ADD COLUMN role VARCHAR NOT NULL DEFAULT 'admin'"))
+    if "is_approved" not in user_columns:
+        connection.execute(text("ALTER TABLE admin_users ADD COLUMN is_approved BOOLEAN NOT NULL DEFAULT 1"))
+    if "is_active" not in user_columns:
+        connection.execute(text("ALTER TABLE admin_users ADD COLUMN is_active BOOLEAN NOT NULL DEFAULT 1"))
 
 # Seed admin user if not exists
 def seed_admin():
@@ -30,13 +43,18 @@ app = FastAPI(title="Employee Performance Tracker API")
 # CORS configuration
 origins = [
     "http://localhost:5173",
-    "https://*.lovable.app",
-    "*",  # allow all for testing
+    "https://wps-employeeperformancetracker.netlify.app",
 ]
+origins.extend(
+    origin.strip()
+    for origin in os.environ.get("WPS_CORS_ORIGINS", "").split(",")
+    if origin.strip()
+)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=origins,
+    allow_origin_regex=r"https://[a-zA-Z0-9-]+\.(netlify|lovable)\.app",
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],

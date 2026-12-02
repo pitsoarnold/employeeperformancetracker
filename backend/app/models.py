@@ -9,6 +9,10 @@ class AdminUser(Base):
     id = Column(Integer, primary_key=True, index=True)
     email = Column(String, unique=True, index=True, nullable=False)
     hashed_password = Column(String, nullable=False)
+    full_name = Column(String, nullable=False, default="")
+    role = Column(String, nullable=False, default="admin", server_default="admin")
+    is_approved = Column(Boolean, nullable=False, default=True, server_default="1")
+    is_active = Column(Boolean, nullable=False, default=True, server_default="1")
 
 
 class Employee(Base):
