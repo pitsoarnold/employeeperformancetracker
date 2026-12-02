@@ -124,6 +124,48 @@ class DashboardSummary(BaseModel):
     evaluation_count: int
     department_breakdown: List[DepartmentBreakdown]
 
+class ReportCreate(BaseModel):
+    workplan_id: int
+    summary: str = Field(..., min_length=10, max_length=5000)
+    completed_tasks: List[str]
+
+class ReportOut(BaseModel):
+    id: int
+    workplan_id: int
+    summary: str
+    completed_tasks: List[str]
+    self_reported_percentage: float
+    submitted_at: datetime
+
+    class Config:
+        from_attributes = True
+
+class WorkplanCreate(BaseModel):
+    employee_id: int
+    title: str = Field(..., min_length=3, max_length=160)
+    period: str = Field(..., min_length=3, max_length=40)
+    tasks: List[str] = Field(..., min_length=1, max_length=50)
+
+class WorkplanOut(BaseModel):
+    id: int
+    employee_id: int
+    employee_name: str
+    title: str
+    period: str
+    tasks: List[str]
+    created_at: datetime
+    report: Optional[ReportOut] = None
+
+class PerformanceOverview(BaseModel):
+    employee_id: int
+    employee_name: str
+    department: str
+    workplan_id: Optional[int] = None
+    workplan_title: Optional[str] = None
+    self_reported_percentage: Optional[float] = None
+    supervisor_score: Optional[float] = None
+    performance_index: Optional[float] = None
+
 
 class Token(BaseModel):
     access_token: str

@@ -17,6 +17,7 @@ import { EmptyState } from "@/components/EmptyState";
 import { ScoreBadge } from "@/components/ScoreBadge";
 import { StatCard } from "@/components/StatCard";
 import { AccountManagement } from "@/components/AccountManagement";
+import { PerformanceOverview } from "@/components/PerformanceOverview";
 import { useAuth } from "@/context/AuthContext";
 import { api, queryKeys } from "@/services/api";
 
@@ -176,6 +177,7 @@ export function DashboardPage() {
         )}
       </Card>
 
+      {user?.role === "admin" || user?.role === "supervisor" ? <PerformanceOverview /> : null}
       {user?.role === "admin" ? <AccountManagement /> : null}
     </div>
   );

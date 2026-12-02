@@ -6,6 +6,11 @@ import type {
   Evaluation,
   EvaluationInput,
   LoginResponse,
+  PerformanceOverview,
+  Report,
+  ReportInput,
+  Workplan,
+  WorkplanInput,
 } from "@/types";
 
 /**
@@ -46,6 +51,11 @@ const employees: Employee[] = [
 ];
 
 const evaluations: Evaluation[] = [];
+const workplans: Workplan[] = [];
+
+function mockEmployeeId(employeeId: number) {
+  return employees.find((employee) => Number(employee.id.replace(/\D/g, "")) === employeeId)?.id;
+}
 
 function buildEvaluation(input: EvaluationInput): Evaluation {
   const id = `ev${evaluations.length + 1}`;
@@ -155,3 +165,66 @@ export const getDashboardSummary = (): Promise<DashboardSummary> => {
     }),
   });
 };
+
+export const listWorkplans = (employeeId?: number) =>
+  delay(workplans.filter((plan) => employeeId === undefined || plan.employee_id === employeeId));
+
+export const createWorkplan = (input: WorkplanInput) => {
+  const employeeId = mockEmployeeId(input.employee_id);
+  const employee = employees.find((item) => item.id === employeeId);
+  if (!employee) return Promise.reject(new Error("Employee not found"));
+  const workplan: Workplan = {
+    id: workplans.length + 1,
+    employee_id: input.employee_id,
+    employee_name: employee.name,
+    title: input.title,
+    period: input.period,
+    tasks: input.tasks,
+    created_at: new Date().toISOString(),
+    report: null,
+  };
+  workplans.unshift(workplan);
+  return delay(workplan);
+};
+
+export const submitReport = (input: ReportInput): Promise<Report> => {
+  const workplan = workplans.find((item) => item.id === input.workplan_id);
+  if (!workplan) return Promise.reject(new Error("Workplan not found"));
+  if (workplan.report) return Promise.reject(new Error("A report has already been submitted"));
+  const report: Report = {
+    id: input.workplan_id,
+    workplan_id: input.workplan_id,
+    summary: input.summary,
+    completed_tasks: input.completed_tasks,
+    self_reported_percentage: Number(
+      ((input.completed_tasks.length / workplan.tasks.length) * 100).toFixed(1),
+    ),
+    submitted_at: new Date().toISOString(),
+  };
+  workplan.report = report;
+  return delay(report);
+};
+
+export const getPerformanceOverview = (): Promise<PerformanceOverview[]> =>
+  delay(
+    employees.map((employee) => {
+      const employeeId = Number(employee.id.replace(/\D/g, ""));
+      const workplan = workplans.find((item) => item.employee_id === employeeId);
+      const evaluation = evaluations.filter((item) => item.employee_id === employee.id).at(-1);
+      const selfReported = workplan?.report?.self_reported_percentage ?? null;
+      const supervisorScore = evaluation ? evaluation.overall_percentage : null;
+      return {
+        employee_id: employeeId,
+        employee_name: employee.name,
+        department: employee.department,
+        workplan_id: workplan?.id ?? null,
+        workplan_title: workplan?.title ?? null,
+        self_reported_percentage: selfReported,
+        supervisor_score: supervisorScore,
+        performance_index:
+          selfReported !== null && supervisorScore !== null
+            ? Number(((selfReported + supervisorScore) / 2).toFixed(1))
+            : null,
+      };
+    }),
+  );

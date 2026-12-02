@@ -25,6 +25,50 @@ export interface RegisterInput {
   job_title: string;
 }
 
+export interface WorkplanInput {
+  employee_id: number;
+  title: string;
+  period: string;
+  tasks: string[];
+}
+
+export interface ReportInput {
+  workplan_id: number;
+  summary: string;
+  completed_tasks: string[];
+}
+
+export interface Report {
+  id: number;
+  workplan_id: number;
+  summary: string;
+  completed_tasks: string[];
+  self_reported_percentage: number;
+  submitted_at: string;
+}
+
+export interface Workplan {
+  id: number;
+  employee_id: number;
+  employee_name: string;
+  title: string;
+  period: string;
+  tasks: string[];
+  created_at: string;
+  report: Report | null;
+}
+
+export interface PerformanceOverview {
+  employee_id: number;
+  employee_name: string;
+  department: string;
+  workplan_id: number | null;
+  workplan_title: string | null;
+  self_reported_percentage: number | null;
+  supervisor_score: number | null;
+  performance_index: number | null;
+}
+
 export interface LoginResponse {
   token: string;
   user: User;

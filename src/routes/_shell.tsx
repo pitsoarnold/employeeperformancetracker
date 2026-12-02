@@ -1,10 +1,5 @@
 import { useState } from "react";
-import {
-  Outlet,
-  createFileRoute,
-  useNavigate,
-  useRouterState,
-} from "@tanstack/react-router";
+import { Outlet, createFileRoute, useNavigate, useRouterState } from "@tanstack/react-router";
 import { Loader2 } from "lucide-react";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Topbar } from "@/components/layout/Topbar";
@@ -17,6 +12,7 @@ export const Route = createFileRoute("/_shell")({
 
 function titleForPath(pathname: string): string {
   if (pathname.startsWith("/dashboard")) return "Dashboard";
+  if (pathname.startsWith("/workplans")) return "Workplans & Reports";
   if (pathname === "/employees") return "Employees";
   if (pathname === "/employees/new") return "Add Employee";
   if (pathname.endsWith("/edit")) return "Edit Employee";

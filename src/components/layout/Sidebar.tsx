@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { LayoutDashboard, LogOut, Users, X } from "lucide-react";
+import { ClipboardCheck, LayoutDashboard, LogOut, Users, X } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -7,6 +7,7 @@ import { cn } from "@/lib/utils";
 const links = [
   { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { to: "/employees", label: "Employees", icon: Users },
+  { to: "/workplans", label: "Workplans & Reports", icon: ClipboardCheck },
 ] as const;
 
 interface SidebarProps {

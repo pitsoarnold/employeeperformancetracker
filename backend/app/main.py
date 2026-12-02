@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import inspect, text
 from app.database import engine, Base, SessionLocal
-from app.routers import auth, employees, evaluations, dashboard, reports
+from app.routers import auth, employees, evaluations, dashboard, reports, workplans, performance
 from app import models, crud
 
 # Create tables
@@ -39,6 +39,7 @@ def seed_admin():
     except Exception as e:
         db.rollback()
         print(f"Seed skipped or failed: {e}")
+        raise
     finally:
         db.close()
 
@@ -72,6 +73,8 @@ app.include_router(employees.router)
 app.include_router(evaluations.router)
 app.include_router(dashboard.router)
 app.include_router(reports.router)
+app.include_router(workplans.router)
+app.include_router(performance.router)
 
 @app.get("/")
 def root():

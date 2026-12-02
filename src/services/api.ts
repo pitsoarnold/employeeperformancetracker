@@ -7,7 +7,12 @@ import type {
   Evaluation,
   EvaluationInput,
   LoginResponse,
+  PerformanceOverview,
+  Report,
+  ReportInput,
   RegisterInput,
+  Workplan,
+  WorkplanInput,
 } from "@/types";
 import * as mock from "./mock";
 
@@ -100,6 +105,26 @@ export const api = {
       body: { password },
     }),
 
+  listWorkplans: (employeeId?: number) =>
+    USE_MOCK
+      ? mock.listWorkplans(employeeId)
+      : request<Workplan[]>(`/workplans${employeeId ? `?employee_id=${employeeId}` : ""}`),
+
+  createWorkplan: (input: WorkplanInput) =>
+    USE_MOCK
+      ? mock.createWorkplan(input)
+      : request<Workplan>("/workplans", { method: "POST", body: input }),
+
+  submitReport: (input: ReportInput) =>
+    USE_MOCK
+      ? mock.submitReport(input)
+      : request<Report>("/reports", { method: "POST", body: input }),
+
+  getPerformanceOverview: () =>
+    USE_MOCK
+      ? mock.getPerformanceOverview()
+      : request<PerformanceOverview[]>("/performance/overview"),
+
   listEmployees: () => (USE_MOCK ? mock.listEmployees() : request<Employee[]>("/employees")),
 
   getEmployee: (id: string) =>
@@ -153,4 +178,6 @@ export const queryKeys = {
   employeeEvaluations: (id: string) => ["employees", id, "evaluations"] as const,
   evaluation: (id: string) => ["evaluations", id] as const,
   dashboard: ["dashboard", "summary"] as const,
+  workplans: ["workplans"] as const,
+  performance: ["performance", "overview"] as const,
 };
