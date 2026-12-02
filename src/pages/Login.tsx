@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { AlertCircle, Loader2, ShieldCheck } from "lucide-react";
+import { AlertCircle, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -44,9 +44,11 @@ export function LoginPage() {
     <main className="from-primary/10 via-background to-background flex min-h-screen items-center justify-center bg-gradient-to-b px-4">
       <Card className="w-full max-w-[400px] p-8">
         <div className="text-center">
-          <div className="bg-primary text-primary-foreground mx-auto flex size-11 items-center justify-center rounded-lg">
-            <ShieldCheck className="size-5" />
-          </div>
+          <img
+            src="/WPS%20LOGO.png"
+            alt="Workplace Solutions"
+            className="mx-auto h-16 w-auto max-w-56 object-contain"
+          />
           <h1 className="text-foreground mt-4 text-xl font-semibold">
             WPS Employee Performance Tracker
           </h1>
