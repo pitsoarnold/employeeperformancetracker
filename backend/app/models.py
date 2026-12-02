@@ -13,6 +13,9 @@ class AdminUser(Base):
     role = Column(String, nullable=False, default="admin", server_default="admin")
     is_approved = Column(Boolean, nullable=False, default=True, server_default="1")
     is_active = Column(Boolean, nullable=False, default=True, server_default="1")
+    department = Column(String, nullable=True)
+    job_title = Column(String, nullable=True)
+    password_reset_requested = Column(Boolean, nullable=False, default=False, server_default="0")
 
 
 class Employee(Base):

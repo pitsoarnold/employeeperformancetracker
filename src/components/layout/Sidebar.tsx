@@ -38,7 +38,9 @@ export function Sidebar({ open, onClose, onLogout }: SidebarProps) {
               alt="Workplace Solutions"
               className="h-9 w-auto max-w-36 object-contain"
             />
-            <span className="text-sidebar-foreground text-sm font-semibold">Performance Tracker</span>
+            <span className="text-sidebar-foreground text-sm font-semibold">
+              Performance Tracker
+            </span>
           </Link>
           <Button variant="ghost" size="icon" className="md:hidden" onClick={onClose}>
             <X className="size-4" />

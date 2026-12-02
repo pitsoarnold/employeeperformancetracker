@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
+import { Link } from "@tanstack/react-router";
 import { AlertCircle, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -101,6 +102,14 @@ export function LoginPage() {
           <p className="text-muted-foreground text-center text-xs">
             Demo credentials: admin@wps.com / password
           </p>
+          <div className="flex justify-center gap-4 text-sm">
+            <Link to="/forgot-password" className="text-primary underline-offset-4 hover:underline">
+              Forgot password?
+            </Link>
+            <Link to="/register" className="text-primary underline-offset-4 hover:underline">
+              Register as an employee
+            </Link>
+          </div>
         </form>
       </Card>
     </main>

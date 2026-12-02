@@ -19,6 +19,12 @@ with engine.begin() as connection:
         connection.execute(text("ALTER TABLE admin_users ADD COLUMN is_approved BOOLEAN NOT NULL DEFAULT 1"))
     if "is_active" not in user_columns:
         connection.execute(text("ALTER TABLE admin_users ADD COLUMN is_active BOOLEAN NOT NULL DEFAULT 1"))
+    if "department" not in user_columns:
+        connection.execute(text("ALTER TABLE admin_users ADD COLUMN department VARCHAR"))
+    if "job_title" not in user_columns:
+        connection.execute(text("ALTER TABLE admin_users ADD COLUMN job_title VARCHAR"))
+    if "password_reset_requested" not in user_columns:
+        connection.execute(text("ALTER TABLE admin_users ADD COLUMN password_reset_requested BOOLEAN NOT NULL DEFAULT 0"))
 
 # Seed admin user if not exists
 def seed_admin():

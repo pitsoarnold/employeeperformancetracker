@@ -5,6 +5,26 @@ export interface User {
   role: "admin" | "supervisor" | "employee" | string;
 }
 
+export interface Account {
+  id: string;
+  name: string;
+  email: string;
+  role: User["role"];
+  is_approved: boolean;
+  is_active: boolean;
+  password_reset_requested: boolean;
+  department: string | null;
+  job_title: string | null;
+}
+
+export interface RegisterInput {
+  name: string;
+  email: string;
+  password: string;
+  department: string;
+  job_title: string;
+}
+
 export interface LoginResponse {
   token: string;
   user: User;

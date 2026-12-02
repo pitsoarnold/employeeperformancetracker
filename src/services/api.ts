@@ -1,11 +1,13 @@
 import { API_BASE_URL, TOKEN_KEY, USE_MOCK } from "@/config";
 import type {
   DashboardSummary,
+  Account,
   Employee,
   EmployeeInput,
   Evaluation,
   EvaluationInput,
   LoginResponse,
+  RegisterInput,
 } from "@/types";
 import * as mock from "./mock";
 
@@ -75,8 +77,30 @@ export const api = {
     return { token: response.access_token, user: response.user };
   },
 
-  listEmployees: () =>
-    USE_MOCK ? mock.listEmployees() : request<Employee[]>("/employees"),
+  register: (input: RegisterInput) =>
+    request<{ message: string }>("/auth/register", { method: "POST", body: input }),
+
+  requestPasswordReset: (email: string) =>
+    request<{ message: string }>("/auth/forgot-password", {
+      method: "POST",
+      body: { email },
+    }),
+
+  listAccounts: () => request<Account[]>("/auth/accounts"),
+
+  createAccount: (input: RegisterInput & { role: string }) =>
+    request<Account>("/auth/accounts", { method: "POST", body: input }),
+
+  approveAccount: (id: string) =>
+    request<Account>(`/auth/accounts/${id}/approve`, { method: "POST" }),
+
+  resetAccountPassword: (id: string, password: string) =>
+    request<Account>(`/auth/accounts/${id}/reset-password`, {
+      method: "POST",
+      body: { password },
+    }),
+
+  listEmployees: () => (USE_MOCK ? mock.listEmployees() : request<Employee[]>("/employees")),
 
   getEmployee: (id: string) =>
     USE_MOCK ? mock.getEmployee(id) : request<Employee>(`/employees/${id}`),

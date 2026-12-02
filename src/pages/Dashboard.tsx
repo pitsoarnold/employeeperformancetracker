@@ -1,15 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { BarChart3, ClipboardList, Gauge, UserPlus, Users } from "lucide-react";
-import {
-  Bar,
-  BarChart,
-  CartesianGrid,
-  ResponsiveContainer,
-  Tooltip,
-  XAxis,
-  YAxis,
-} from "recharts";
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -24,9 +16,12 @@ import {
 import { EmptyState } from "@/components/EmptyState";
 import { ScoreBadge } from "@/components/ScoreBadge";
 import { StatCard } from "@/components/StatCard";
+import { AccountManagement } from "@/components/AccountManagement";
+import { useAuth } from "@/context/AuthContext";
 import { api, queryKeys } from "@/services/api";
 
 export function DashboardPage() {
+  const { user } = useAuth();
   const summary = useQuery({ queryKey: queryKeys.dashboard, queryFn: api.getDashboardSummary });
   const employees = useQuery({ queryKey: queryKeys.employees, queryFn: api.listEmployees });
 
@@ -100,7 +95,11 @@ export function DashboardPage() {
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={summary.data?.department_breakdown ?? []}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
-                <XAxis dataKey="department" tick={{ fontSize: 12 }} stroke="var(--muted-foreground)" />
+                <XAxis
+                  dataKey="department"
+                  tick={{ fontSize: 12 }}
+                  stroke="var(--muted-foreground)"
+                />
                 <YAxis domain={[0, 5]} tick={{ fontSize: 12 }} stroke="var(--muted-foreground)" />
                 <Tooltip
                   contentStyle={{
@@ -176,6 +175,8 @@ export function DashboardPage() {
           </div>
         )}
       </Card>
+
+      {user?.role === "admin" ? <AccountManagement /> : null}
     </div>
   );
 }
