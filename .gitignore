@@ -36,3 +36,11 @@ release/
 *.njsproj
 *.sln
 *.sw?
+
+node_modules/
+dist/
+.output/
+backend/venv312/
+__pycache__/
+*.db
+.env
