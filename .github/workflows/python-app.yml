@@ -30,10 +30,7 @@ jobs:
           pip install -r backend/requirements.txt
 
       - name: Lint application code
-  run: |
-    flake8 backend/app backend/tests backend/*.py \
-      --count --select=E9,F63,F7,F82 \
-      --show-source --statistics
+  run: flake8 backend/app backend/tests backend/*.py --count --select=E9,F63,F7,F82 --show-source --statistics
       
       - name: Run backend tests
         env:
