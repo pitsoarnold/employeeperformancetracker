@@ -44,3 +44,6 @@ backend/venv312/
 __pycache__/
 *.db
 .env
+scripts/backups/
+__pycache__/
+*.pyc
