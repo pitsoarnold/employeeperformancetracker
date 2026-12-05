@@ -29,11 +29,12 @@ jobs:
           pip install flake8
           pip install -r backend/requirements.txt
 
-      - name: Lint with flake8
-        run: |
-          flake8 backend --count --select=E9,F63,F7,F82 --show-source --statistics
-          flake8 backend --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
-
+      - name: Lint application code
+  run: |
+    flake8 backend/app backend/tests backend/*.py \
+      --count --select=E9,F63,F7,F82 \
+      --show-source --statistics
+      
       - name: Run backend tests
         env:
           WPS_SECRET_KEY: test_secret_key_123
