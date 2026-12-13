@@ -1,3 +1,4 @@
+from app.crud import create_admin_user
 from app.crud import calculate_overall
 
 def test_calculate_overall():
@@ -87,3 +88,75 @@ def test_get_single_evaluation(client, auth_headers):
     response = client.get(f"/api/evaluations/{eval_id}", headers=auth_headers)
     assert response.status_code == 200
     assert response.json()["id"] == eval_id
+
+
+def test_three_stage_evaluation_workflow_and_feedback_access(client, db_session, auth_headers):
+    employee_response = client.post(
+        "/api/employees/",
+        json={"name": "Workflow User", "email": "workflow@example.com", "department": "IT", "job_title": "Analyst"},
+        headers=auth_headers,
+    )
+    employee_id = employee_response.json()["id"]
+    supervisor = create_admin_user(
+        db_session, email="supervisor@example.com", password="password",
+        full_name="Supervisor", role="supervisor",
+    )
+    employee_user = create_admin_user(
+        db_session, email="workflow@example.com", password="password",
+        full_name="Workflow User", role="employee",
+    )
+    dimensions = [{"dimension_name": "Outcomes and Impact", "score": 4}]
+    response = client.post(
+        "/api/evaluations",
+        json={"employee_id": employee_id, "evaluation_date": "2025-05-01",
+              "supervisor_id": supervisor.id, "dimensions": dimensions},
+        headers=auth_headers,
+    )
+    assert response.status_code == 201
+    evaluation_id = response.json()["id"]
+    assert response.json()["status"] == "Draft"
+
+    def login(email):
+        response = client.post("/api/auth/login", json={"email": email, "password": "password"})
+        return {"Authorization": f"Bearer {response.json()['access_token']}"}
+
+    self_headers = login("workflow@example.com")
+    supervisor_headers = login("supervisor@example.com")
+
+    assert client.post(
+        f"/api/evaluations/{evaluation_id}/submit-self",
+        json={"dimensions": dimensions}, headers=supervisor_headers,
+    ).status_code == 403
+    self_submission = client.post(
+        f"/api/evaluations/{evaluation_id}/submit-self",
+        json={"dimensions": dimensions}, headers=self_headers,
+    )
+    assert self_submission.status_code == 200
+    assert self_submission.json()["status"] == "Pending Supervisor"
+
+    pending = client.get("/api/evaluations/workflow/pending", headers=supervisor_headers)
+    assert [item["id"] for item in pending.json()] == [evaluation_id]
+    supervisor_submission = client.post(
+        f"/api/evaluations/{evaluation_id}/submit-supervisor",
+        json={"dimensions": [{"dimension_name": "Outcomes and Impact", "score": 3}]},
+        headers=supervisor_headers,
+    )
+    assert supervisor_submission.status_code == 200
+    assert supervisor_submission.json()["status"] == "Pending HR"
+
+    finalized = client.post(
+        f"/api/evaluations/{evaluation_id}/finalize",
+        json={"dimensions": [{"dimension_name": "Outcomes and Impact", "score": 5}]},
+        headers=auth_headers,
+    )
+    assert finalized.status_code == 200
+    assert finalized.json()["status"] == "Completed"
+    assert finalized.json()["overall_percentage"] == 100
+    assert [item["relationship"] for item in client.get(
+        f"/api/evaluations/{evaluation_id}/feedback", headers=auth_headers,
+    ).json()] == ["Self", "Supervisor", "HR"]
+    assert client.get("/api/feedback/aggregate", headers=auth_headers).json() == [
+        {"relationship": "Self", "average_score": 80, "response_count": 1},
+        {"relationship": "Supervisor", "average_score": 60, "response_count": 1},
+        {"relationship": "HR", "average_score": 100, "response_count": 1},
+    ]
