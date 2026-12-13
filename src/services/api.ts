@@ -6,6 +6,10 @@ import type {
   EmployeeInput,
   Evaluation,
   EvaluationInput,
+  EvaluationStageSubmission,
+  EvaluationWorkflowItem,
+  Feedback,
+  FeedbackAggregate,
   LoginResponse,
   PerformanceOverview,
   Report,
@@ -66,6 +70,20 @@ async function request<T>(
   if (raw) return (await response.blob()) as T;
   if (response.status === 204) return undefined as T;
   return (await response.json()) as T;
+}
+
+/**
+ * 360 workflow endpoints require a live backend — they persist real
+ * state transitions and cannot be simulated. If USE_MOCK is on, throw a
+ * clear error rather than silently returning stale data.
+ */
+function requireBackend(): void {
+  if (USE_MOCK) {
+    throw new ApiError(
+      "The 360 evaluation workflow requires a running backend. Set USE_MOCK = false in src/config.",
+      0,
+    );
+  }
 }
 
 export const api = {
@@ -170,6 +188,53 @@ export const api = {
     link.remove();
     URL.revokeObjectURL(url);
   },
+
+  // ---------- 360 Evaluation Workflow ----------
+
+  /** Employee submits their self-evaluation. Draft → Pending Supervisor. */
+  submitSelfEvaluation: (evaluationId: string, body: EvaluationStageSubmission) => {
+    requireBackend();
+    return request<Evaluation>(`/evaluations/${evaluationId}/submit-self`, {
+      method: "POST",
+      body,
+    });
+  },
+
+  /** Supervisor submits their review. Pending Supervisor → Pending HR. */
+  submitSupervisorEvaluation: (evaluationId: string, body: EvaluationStageSubmission) => {
+    requireBackend();
+    return request<Evaluation>(`/evaluations/${evaluationId}/submit-supervisor`, {
+      method: "POST",
+      body,
+    });
+  },
+
+  /** HR finalizes. Pending HR → Completed. */
+  finalizeEvaluation: (evaluationId: string, body: EvaluationStageSubmission) => {
+    requireBackend();
+    return request<Evaluation>(`/evaluations/${evaluationId}/finalize`, {
+      method: "POST",
+      body,
+    });
+  },
+
+  /** All feedback rows for one evaluation (Self + Supervisor + HR). */
+  getEvaluationFeedback: (evaluationId: string) => {
+    requireBackend();
+    return request<Feedback[]>(`/evaluations/${evaluationId}/feedback`);
+  },
+
+  /** Role-aware pending queue. Employee sees drafts; supervisor sees pending-supervisor; HR sees pending-HR. */
+  getPendingWorkflow: () => {
+    requireBackend();
+    return request<EvaluationWorkflowItem[]>("/evaluations/workflow/pending");
+  },
+
+  /** HR-only aggregate view across all feedback. */
+  getFeedbackAggregate: () => {
+    requireBackend();
+    return request<FeedbackAggregate[]>("/feedback/aggregate");
+  },
 };
 
 export const queryKeys = {
@@ -177,7 +242,10 @@ export const queryKeys = {
   employee: (id: string) => ["employees", id] as const,
   employeeEvaluations: (id: string) => ["employees", id, "evaluations"] as const,
   evaluation: (id: string) => ["evaluations", id] as const,
+  evaluationFeedback: (id: string) => ["evaluations", id, "feedback"] as const,
   dashboard: ["dashboard", "summary"] as const,
   workplans: ["workplans"] as const,
   performance: ["performance", "overview"] as const,
+  workflowPending: ["evaluations", "workflow", "pending"] as const,
+  feedbackAggregate: ["feedback", "aggregate"] as const,
 };
