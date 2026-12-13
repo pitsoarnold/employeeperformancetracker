@@ -19,6 +19,12 @@ def performance_overview(
     ).filter(models.Employee.is_active.is_(True))
     if current_user.role == "employee":
         query = query.filter(models.Employee.email == current_user.email)
+    elif current_user.role == "supervisor":
+        query = query.filter(models.Evaluation.supervisor_id == current_user.id)
+    elif current_user.role not in {"admin", "hr"}:
+        from fastapi import HTTPException, status
+
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="You cannot view performance data")
     employees = query.order_by(models.Employee.name).all()
 
     overview = []

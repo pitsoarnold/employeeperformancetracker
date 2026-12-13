@@ -25,6 +25,17 @@ with engine.begin() as connection:
         connection.execute(text("ALTER TABLE admin_users ADD COLUMN job_title VARCHAR"))
     if "password_reset_requested" not in user_columns:
         connection.execute(text("ALTER TABLE admin_users ADD COLUMN password_reset_requested BOOLEAN NOT NULL DEFAULT 0"))
+    evaluation_columns = {column["name"] for column in inspect(engine).get_columns("evaluations")}
+    if "status" not in evaluation_columns:
+        connection.execute(text("ALTER TABLE evaluations ADD COLUMN status VARCHAR NOT NULL DEFAULT 'Completed'"))
+    if "supervisor_id" not in evaluation_columns:
+        connection.execute(text("ALTER TABLE evaluations ADD COLUMN supervisor_id INTEGER REFERENCES admin_users(id)"))
+    if "employee_self_rating" not in evaluation_columns:
+        connection.execute(text("ALTER TABLE evaluations ADD COLUMN employee_self_rating JSON"))
+    if "supervisor_rating" not in evaluation_columns:
+        connection.execute(text("ALTER TABLE evaluations ADD COLUMN supervisor_rating JSON"))
+    if "hr_final_rating" not in evaluation_columns:
+        connection.execute(text("ALTER TABLE evaluations ADD COLUMN hr_final_rating JSON"))
 
 # Seed admin user if not exists
 def seed_admin():
