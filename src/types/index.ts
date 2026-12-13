@@ -94,6 +94,36 @@ export interface DimensionScore {
   weight: number;
 }
 
+// ---------- 360 Evaluation Workflow ----------
+
+export type EvaluationStage =
+  | "Draft"
+  | "Pending Supervisor"
+  | "Pending HR"
+  | "Completed";
+
+/**
+ * A single dimension score inside a stage submission.
+ * Mirrors backend DimensionScoreCreate — no persistent id/evaluation_id because
+ * stage ratings are stored as JSON on the Evaluation row, not as rows in
+ * dimension_scores.
+ */
+export interface DimensionRating {
+  dimension_name: string;
+  score: number;
+  comment?: string | undefined;
+  weight: number;
+}
+
+/**
+ * Body for submit-self / submit-supervisor / finalize.
+ * Matches backend EvaluationStageSubmit.
+ */
+export interface EvaluationStageSubmission {
+  dimensions: DimensionRating[];
+  overall_comment?: string | undefined;
+}
+
 export interface Evaluation {
   id: string;
   employee_id: string;
@@ -105,6 +135,43 @@ export interface Evaluation {
   dimensions: DimensionScore[];
   created_by: string;
   created_at: string;
+  // 360 workflow fields (returned by backend EvaluationOut)
+  status: EvaluationStage;
+  supervisor_id?: number | null | undefined;
+  employee_self_rating?: DimensionRating[] | null | undefined;
+  supervisor_rating?: DimensionRating[] | null | undefined;
+  hr_final_rating?: DimensionRating[] | null | undefined;
+}
+
+export type FeedbackRelationship = "Self" | "Supervisor" | "HR";
+
+/**
+ * Matches backend FeedbackOut.
+ * The Python attribute is reviewer_relationship, but the API exposes it as
+ * `relationship` (via pydantic validation_alias).
+ */
+export interface Feedback {
+  id: number;
+  evaluation_id: number;
+  reviewer_id: number;
+  relationship: FeedbackRelationship;
+  ratings: DimensionRating[];
+  comment?: string | null | undefined;
+  submitted_at: string;
+}
+
+export interface FeedbackAggregate {
+  relationship: FeedbackRelationship;
+  average_score: number;
+  response_count: number;
+}
+
+export interface EvaluationWorkflowItem {
+  id: number;
+  employee_id: number;
+  employee_name: string;
+  evaluation_date: string;
+  status: EvaluationStage;
 }
 
 export interface DashboardSummary {

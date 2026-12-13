@@ -80,6 +80,7 @@ function buildEvaluation(input: EvaluationInput): Evaluation {
     dimensions: dims,
     created_by: "Demo Admin",
     created_at: new Date().toISOString(),
+    status: "Completed",
   };
 }
 
