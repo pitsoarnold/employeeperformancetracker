@@ -1,3 +1,5 @@
+from enum import Enum
+
 from sqlalchemy import Column, Integer, String, Float, Text, Date, DateTime, ForeignKey, Boolean, JSON
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
@@ -59,6 +61,13 @@ class Report(Base):
 
     workplan = relationship("Workplan", back_populates="report")
 
+class EvaluationStatus(str, Enum):
+    DRAFT = "Draft"
+    PENDING_SUPERVISOR = "Pending Supervisor"
+    PENDING_HR = "Pending HR"
+    COMPLETED = "Completed"
+
+
 class Evaluation(Base):
     __tablename__ = "evaluations"
 
@@ -70,9 +79,31 @@ class Evaluation(Base):
     overall_comment = Column(Text, nullable=True)
     created_by = Column(String, nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
+    status = Column(String, nullable=False, default=EvaluationStatus.DRAFT.value, server_default=EvaluationStatus.DRAFT.value)
+    supervisor_id = Column(Integer, ForeignKey("admin_users.id"), nullable=True, index=True)
+    employee_self_rating = Column(JSON, nullable=True)
+    supervisor_rating = Column(JSON, nullable=True)
+    hr_final_rating = Column(JSON, nullable=True)
 
     employee = relationship("Employee", back_populates="evaluations")
     dimensions = relationship("DimensionScore", back_populates="evaluation", cascade="all, delete-orphan")
+    supervisor = relationship("AdminUser", foreign_keys=[supervisor_id])
+    feedback = relationship("Feedback", back_populates="evaluation", cascade="all, delete-orphan")
+
+
+class Feedback(Base):
+    __tablename__ = "feedback"
+
+    id = Column(Integer, primary_key=True, index=True)
+    evaluation_id = Column(Integer, ForeignKey("evaluations.id"), nullable=False, index=True)
+    reviewer_id = Column(Integer, ForeignKey("admin_users.id"), nullable=False, index=True)
+    reviewer_relationship = Column("relationship", String, nullable=False)
+    ratings = Column(JSON, nullable=False)
+    comment = Column(Text, nullable=True)
+    submitted_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    evaluation = relationship("Evaluation", back_populates="feedback")
+    reviewer = relationship("AdminUser")
 
 class DimensionScore(Base):
     __tablename__ = "dimension_scores"

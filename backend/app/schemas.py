@@ -18,7 +18,7 @@ class AccountCreate(BaseModel):
     name: str = Field(..., min_length=2, max_length=120)
     email: EmailStr
     password: str = Field(..., min_length=8, max_length=72)
-    role: Literal["admin", "supervisor", "employee"]
+    role: Literal["admin", "hr", "supervisor", "employee"]
     department: Optional[str] = None
     job_title: Optional[str] = None
 
@@ -87,6 +87,11 @@ class EvaluationCreate(BaseModel):
     evaluation_date: date
     overall_comment: Optional[str] = None
     dimensions: List[DimensionScoreCreate]
+    supervisor_id: Optional[int] = None
+
+class EvaluationStageSubmit(BaseModel):
+    dimensions: List[DimensionScoreCreate] = Field(..., min_length=1)
+    overall_comment: Optional[str] = None
 
 class DimensionScoreOut(BaseModel):
     id: int
@@ -108,9 +113,43 @@ class EvaluationOut(BaseModel):
     created_by: str
     created_at: datetime
     dimensions: List[DimensionScoreOut]
+    status: Literal["Draft", "Pending Supervisor", "Pending HR", "Completed"] = "Draft"
+    supervisor_id: Optional[int] = None
+    employee_self_rating: Optional[List[DimensionScoreCreate]] = None
+    supervisor_rating: Optional[List[DimensionScoreCreate]] = None
+    hr_final_rating: Optional[List[DimensionScoreCreate]] = None
 
     class Config:
         from_attributes = True
+
+class FeedbackCreate(BaseModel):
+    relationship: Literal["HR", "Supervisor", "Self"]
+    ratings: List[DimensionScoreCreate] = Field(..., min_length=1)
+    comment: Optional[str] = None
+
+class FeedbackOut(BaseModel):
+    id: int
+    evaluation_id: int
+    reviewer_id: int
+    relationship: Literal["HR", "Supervisor", "Self"] = Field(validation_alias="reviewer_relationship")
+    ratings: List[DimensionScoreCreate]
+    comment: Optional[str]
+    submitted_at: datetime
+
+    class Config:
+        from_attributes = True
+
+class FeedbackAggregate(BaseModel):
+    relationship: Literal["HR", "Supervisor", "Self"]
+    average_score: float
+    response_count: int
+
+class EvaluationWorkflowItem(BaseModel):
+    id: int
+    employee_id: int
+    employee_name: str
+    evaluation_date: date
+    status: Literal["Draft", "Pending Supervisor", "Pending HR", "Completed"]
 
 # ---------- Dashboard ----------
 class DepartmentBreakdown(BaseModel):

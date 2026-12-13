@@ -81,13 +81,21 @@ def create_evaluation(db: Session, eval_data: schemas.EvaluationCreate, created_
 
     overall_score, overall_percentage = calculate_overall(eval_data.dimensions)
 
+    supervisor_id = eval_data.supervisor_id
+    if supervisor_id is None:
+        creator = get_user_by_email(db, created_by)
+        if creator and creator.role == "supervisor":
+            supervisor_id = creator.id
+
     db_eval = models.Evaluation(
         employee_id=eval_data.employee_id,
         evaluation_date=eval_data.evaluation_date,
         overall_score=overall_score,
         overall_percentage=overall_percentage,
         overall_comment=eval_data.overall_comment,
-        created_by=created_by
+        created_by=created_by,
+        supervisor_id=supervisor_id,
+        status=models.EvaluationStatus.DRAFT.value,
     )
     db.add(db_eval)
     db.flush()  # to get the evaluation id
@@ -111,6 +119,42 @@ def get_evaluations_for_employee(db: Session, employee_id: int):
 
 def get_evaluation(db: Session, evaluation_id: int):
     return db.query(models.Evaluation).filter(models.Evaluation.id == evaluation_id).first()
+
+def save_evaluation_feedback(
+    db: Session,
+    evaluation: models.Evaluation,
+    reviewer: models.AdminUser,
+    relationship: str,
+    ratings: List[schemas.DimensionScoreCreate],
+    comment: Optional[str] = None,
+):
+    """
+    Upsert a Feedback row for one reviewer on one evaluation.
+    Called by the 360 stage endpoints (Self / Supervisor / HR).
+    Does NOT commit — the caller is responsible for commit_and_backup(db).
+    """
+    rating_data = [
+        r.model_dump() if hasattr(r, "model_dump") else r for r in ratings
+    ]
+    feedback = (
+        db.query(models.Feedback)
+        .filter(
+            models.Feedback.evaluation_id == evaluation.id,
+            models.Feedback.reviewer_id == reviewer.id,
+        )
+        .first()
+    )
+    if feedback is None:
+        feedback = models.Feedback(
+            evaluation_id=evaluation.id,
+            reviewer_id=reviewer.id,
+            reviewer_relationship=relationship,
+        )
+        db.add(feedback)
+    feedback.reviewer_relationship = relationship
+    feedback.ratings = rating_data
+    feedback.comment = comment
+    return feedback
 
 # ---------- Dashboard ----------
 def get_dashboard_summary(db: Session):
