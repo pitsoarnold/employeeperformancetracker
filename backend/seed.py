@@ -1,4 +1,5 @@
 import sys
+import re
 from pathlib import Path
 from datetime import date
 
@@ -36,6 +37,17 @@ DIMENSIONS = [
     "Innovation & Resourcefulness",
 ]
 
+SEED_PASSWORD = "password"
+
+
+def email_slug(name: str) -> str:
+    cleaned = re.sub(r"^(mr|mrs|ms|miss|dr)\.?\s+", "", name.strip(), flags=re.IGNORECASE)
+    cleaned = cleaned.replace("'", "").replace("’", "")
+    cleaned = cleaned.lower()
+    cleaned = re.sub(r"[^a-z0-9]+", ".", cleaned)
+    cleaned = re.sub(r"\.+", ".", cleaned).strip(".")
+    return cleaned
+
 
 def seed_demo_data(db: Session) -> dict:
     seeded = {"employees": 0, "evaluations": 0, "dimensions": 0}
@@ -46,8 +58,19 @@ def seed_demo_data(db: Session) -> dict:
     if old_samples:
         db.flush()
 
+    for user in db.query(models.AdminUser).filter(models.AdminUser.email.like("employee%@wps.com")).all():
+        feedback_count = db.query(models.Feedback).filter(models.Feedback.reviewer_id == user.id).count() if hasattr(models, "Feedback") else 0
+        if feedback_count:
+            user.is_active = False
+        else:
+            db.delete(user)
+    old_seed_employees = db.query(models.Employee).filter(models.Employee.email.like("employee%@wps.com")).all()
+    for employee in old_seed_employees:
+        db.delete(employee)
+    db.flush()
+
     for index, sample in enumerate(CLIENT_EMPLOYEES, start=1):
-        email = f"employee{index}@wps.com"
+        email = f"{email_slug(sample['name'])}@wps.com"
         employee = db.query(models.Employee).filter(models.Employee.email == email).first()
         if not employee:
             employee = models.Employee(
