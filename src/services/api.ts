@@ -13,6 +13,7 @@ import type {
   RaciMatrix,
   RaciRow,
   RaciStage,
+  IncentiveResult,
   LoginResponse,
   PerformanceOverview,
   Report,
@@ -242,6 +243,8 @@ export const api = {
   getRaci: () => request<RaciMatrix>("/raci"),
   getRaciForStage: (stage: RaciStage) =>
     request<RaciRow[]>(`/raci/${stage}`),
+  getIncentive: (evaluationId: string) =>
+    request<IncentiveResult>(`/evaluations/${evaluationId}/incentive`),
 };
 
 export const queryKeys = {
@@ -257,4 +260,5 @@ export const queryKeys = {
   feedbackAggregate: ["feedback", "aggregate"] as const,
   raci: ["raci"] as const,
   raciStage: (stage: RaciStage) => ["raci", stage] as const,
+  incentive: (id: string) => ["evaluations", id, "incentive"] as const,
 };

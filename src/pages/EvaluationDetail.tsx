@@ -17,6 +17,7 @@ import {
 import { ScoreBadge } from "@/components/ScoreBadge";
 import { StageSubmissionModal, type Stage } from "@/components/StageSubmissionModal";
 import { RaciPanel } from "@/components/RaciPanel";
+import { IncentiveCard } from "@/components/IncentiveCard";
 import { api, queryKeys } from "@/services/api";
 import type { DimensionRating, EvaluationStage } from "@/types";
 
@@ -302,6 +303,11 @@ export function EvaluationDetailPage({ id }: { id: string }) {
           </Table>
         </div>
       </Card>
+
+      <IncentiveCard
+        evaluationId={id}
+        enabled={status === "Completed" && (role === "hr" || role === "admin")}
+      />
 
       {data.overall_comment ? (
         <Card className="p-6">

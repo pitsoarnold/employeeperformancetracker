@@ -203,6 +203,14 @@ export interface EvaluationWorkflowItem {
   status: EvaluationStage;
 }
 
+export interface IncentiveResult {
+  performance_percentage: number;
+  bonus_percentage: number;
+  eligible: boolean;
+  band: string;
+  explanation: string;
+}
+
 export interface DashboardSummary {
   total_employees: number;
   average_score: number;

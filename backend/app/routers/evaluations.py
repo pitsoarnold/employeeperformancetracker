@@ -6,6 +6,7 @@ from app import schemas, crud
 from app.auth import get_current_user
 from app.models import AdminUser, Employee, Evaluation, EvaluationStatus, Feedback
 from app import raci
+from app.incentives import calculate_bonus
 
 router = APIRouter(prefix="/api", tags=["evaluations"])
 
@@ -249,6 +250,18 @@ def get_evaluation_feedback(
     evaluation = _evaluation_or_404(db, evaluation_id)
     _check_access(evaluation, current_user)
     return db.query(Feedback).filter(Feedback.evaluation_id == evaluation_id).order_by(Feedback.submitted_at).all()
+
+
+@router.get("/evaluations/{evaluation_id}/incentive", response_model=schemas.IncentiveResult)
+def get_evaluation_incentive(
+    evaluation_id: int,
+    db: Session = Depends(get_db),
+    current_user: AdminUser = Depends(get_current_user),
+):
+    if current_user.role not in {"admin", "hr"}:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Incentive details are restricted to HR and administrators")
+    evaluation = _evaluation_or_404(db, evaluation_id)
+    return calculate_bonus(evaluation.overall_percentage)
 
 @router.get("/evaluations/{evaluation_id}", response_model=schemas.EvaluationOut)
 def get_evaluation(evaluation_id: int, db: Session = Depends(get_db),

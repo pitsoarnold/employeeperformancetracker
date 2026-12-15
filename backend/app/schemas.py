@@ -144,6 +144,13 @@ class FeedbackAggregate(BaseModel):
     average_score: float
     response_count: int
 
+class IncentiveResult(BaseModel):
+    performance_percentage: float
+    bonus_percentage: float
+    eligible: bool
+    band: str
+    explanation: str
+
 class EvaluationWorkflowItem(BaseModel):
     id: int
     employee_id: int
