@@ -1,5 +1,5 @@
 const { app, BrowserWindow, dialog } = require('electron');
-const { spawn } = require('node:child_process');
+const { spawn, execSync } = require('node:child_process');
 const { createServer } = require('node:http');
 const net = require('node:net');
 const fs = require('node:fs');
@@ -21,8 +21,23 @@ function assertPortAvailable(port) {
   });
 }
 
+function killStaleBackend() {
+  if (process.platform !== 'win32') return;
+  try {
+    execSync('taskkill /IM wps-backend.exe /F', { stdio: 'ignore', windowsHide: true });
+  } catch {
+    // No wps-backend.exe process — that's fine
+  }
+}
+
 async function startBackend() {
-  await assertPortAvailable(BACKEND_PORT);
+    try {
+    await assertPortAvailable(BACKEND_PORT);
+  } catch {
+    killStaleBackend();
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    await assertPortAvailable(BACKEND_PORT);
+  }
   const executable = app.isPackaged
     ? path.join(process.resourcesPath, 'backend', 'wps-backend.exe')
     : path.join(app.getAppPath(), 'backend', 'dist', 'wps-backend.exe');
