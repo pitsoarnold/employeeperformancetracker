@@ -1,171 +1,86 @@
+import sys
+from pathlib import Path
 from datetime import date
 
-from sqlalchemy.orm import Session
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from sqlalchemy.orm import Session
 from app import crud, models, schemas
 from app.database import Base, SessionLocal, engine
 
 
-SAMPLE_EMPLOYEES = [
-    {
-        "name": "Amara Ndlovu",
-        "email": "amara.ndlovu@example.com",
-        "department": "Operations",
-        "job_title": "Operations Manager",
-        "plan": "Service Delivery Improvement",
-        "tasks": [
-            "Map the customer onboarding process",
-            "Reduce first-response time by 15%",
-            "Publish a weekly service dashboard",
-            "Coach the support team on escalation handling",
-        ],
-        "completed": [0, 1, 2],
-        "summary": "Mapped onboarding delays, improved response times, and launched a weekly dashboard for service leads.",
-        "scores": [4, 4, 5, 4, 4],
-    },
-    {
-        "name": "Daniel Maseko",
-        "email": "daniel.maseko@example.com",
-        "department": "Finance",
-        "job_title": "Financial Analyst",
-        "plan": "Quarterly Forecast Accuracy",
-        "tasks": [
-            "Reconcile departmental forecast inputs",
-            "Document variance assumptions",
-            "Deliver the monthly forecast pack",
-            "Present sensitivity analysis to leadership",
-        ],
-        "completed": [0, 1, 2],
-        "summary": "Completed reconciliations and delivered the forecast pack; leadership sensitivity analysis is planned for the next cycle.",
-        "scores": [4, 4, 3, 5, 4],
-    },
-    {
-        "name": "Priya Naidoo",
-        "email": "priya.naidoo@example.com",
-        "department": "People & Culture",
-        "job_title": "HR Business Partner",
-        "plan": "Employee Experience Programme",
-        "tasks": [
-            "Review onboarding feedback",
-            "Run two manager listening sessions",
-            "Publish an employee experience action plan",
-            "Measure action-plan adoption",
-        ],
-        "completed": [0, 1, 2, 3],
-        "summary": "Gathered onboarding feedback, completed manager sessions, and tracked adoption of the resulting action plan.",
-        "scores": [5, 4, 5, 4, 5],
-    },
-    {
-        "name": "Lebo Khumalo",
-        "email": "lebo.khumalo@example.com",
-        "department": "Digital Services",
-        "job_title": "Business Systems Specialist",
-        "plan": "Workflow Automation Rollout",
-        "tasks": [
-            "Identify high-volume manual workflows",
-            "Pilot the expense approval automation",
-            "Prepare user guidance and training",
-            "Review adoption and exception rates",
-        ],
-        "completed": [0, 1],
-        "summary": "Identified high-volume workflows and piloted expense approvals; training materials are in progress.",
-        "scores": [3, 4, 4, 5, 3],
-    },
-    {
-        "name": "Sofia van der Merwe",
-        "email": "sofia.vandermerwe@example.com",
-        "department": "Client Services",
-        "job_title": "Client Success Lead",
-        "plan": "Strategic Account Retention",
-        "tasks": [
-            "Complete health reviews for priority accounts",
-            "Coordinate renewal plans with account owners",
-            "Resolve open service escalations",
-            "Share a retention risk summary with leadership",
-        ],
-        "completed": [0, 1, 2],
-        "summary": "Completed priority-account health reviews and coordinated renewals; one remaining risk summary is due next month.",
-        "scores": [4, 5, 4, 4, 4],
-    },
+CLIENT_EMPLOYEES = [
+    {"name": "Mrs. Mathabiso Rapholo",     "scores": [4, 4, 4, 4, 4, 4, 4, 3, 3]},
+    {"name": "Mrs. Manako Monare",         "scores": [4, 4, 4, 4, 5, 4, 4, 3, 3]},
+    {"name": "Ms. Mats'eliso Mosoloane",   "scores": [4, 3, 3, 3, 4, 3, 3, 3, 3]},
+    {"name": "Mr. Tebello Moeketsi",        "scores": [4, 3, 3, 3, 4, 2, 4, 3, 3]},
+    {"name": "Mr.Ts'epo Mojela",           "scores": [4, 4, 5, 4, 4, 3, 4, 3, 4]},
+    {"name": "Mrs. Manthateng 'Mako",      "scores": [5, 4, 5, 4, 5, 4, 4, 5, 5]},
+    {"name": "Ms. Pulane Seetane",         "scores": [4, 3, 4, 3, 4, 3, 3, 4, 4]},
+    {"name": "Ms. Moleboheng Moorosi",     "scores": [3, 2, 4, 4, 2, 3, 2, 3, 3]},
+    {"name": "Mr. Mahlomola Matete",       "scores": [4, 3, 4, 3, 3, 3, 3, 3, 4]},
+    {"name": "Ms. Mabafokeng",             "scores": [3, 4, 3, 3, 3, 3, 3, 3, 4]},
+    {"name": "Mr. Tlhao Nts'oane",         "scores": [3, 4, 4, 3, 3, 3, 3, 4, 3]},
 ]
 
 DIMENSIONS = [
-    "Outcomes and Impact",
-    "Communication and responsiveness",
-    "Collaboration and team Engagement",
+    "Outcomes & Impact",
+    "Communication & Responsiveness",
+    "Collaboration & Team Engagement",
     "Use of Digital Tools",
-    "Autonomy and self Management",
+    "Autonomy & Self-Management",
+    "Growth, Feedback & Next Steps",
+    "Problem solving skills",
+    "Decision making skills",
+    "Adaptability to change",
 ]
 
 
-def seed_demo_data(db: Session) -> dict[str, int]:
-    seeded = {"employees": 0, "workplans": 0, "reports": 0, "hr_scores": 0}
-    for index, sample in enumerate(SAMPLE_EMPLOYEES):
-        employee = db.query(models.Employee).filter(models.Employee.email == sample["email"]).first()
+def seed_demo_data(db: Session) -> dict:
+    seeded = {"employees": 0, "evaluations": 0, "dimensions": 0}
+
+    old_samples = db.query(models.Employee).filter(models.Employee.email.like("%@example.com")).all()
+    for emp in old_samples:
+        db.delete(emp)
+    if old_samples:
+        db.flush()
+
+    for index, sample in enumerate(CLIENT_EMPLOYEES, start=1):
+        email = f"employee{index}@wps.com"
+        employee = db.query(models.Employee).filter(models.Employee.email == email).first()
         if not employee:
             employee = models.Employee(
-                name=sample["name"],
-                email=sample["email"],
-                department=sample["department"],
-                job_title=sample["job_title"],
+                name=sample["name"], email=email,
+                department="Operations", job_title="Associate",
             )
             db.add(employee)
             db.flush()
             seeded["employees"] += 1
 
-        workplan = (
-            db.query(models.Workplan)
-            .filter(
-                models.Workplan.employee_id == employee.id,
-                models.Workplan.title == sample["plan"],
-                models.Workplan.period == "2026 Q4",
-            )
-            .first()
-        )
-        if not workplan:
-            workplan = models.Workplan(
-                employee_id=employee.id,
-                title=sample["plan"],
-                period="2026 Q4",
-                tasks=sample["tasks"],
-            )
-            db.add(workplan)
-            db.flush()
-            seeded["workplans"] += 1
-
-        if not workplan.report:
-            db.add(
-                models.Report(
-                    workplan_id=workplan.id,
-                    summary=sample["summary"],
-                    completed_tasks=[sample["tasks"][task_index] for task_index in sample["completed"]],
-                )
-            )
-            seeded["reports"] += 1
-
-        existing_score = (
+        existing = (
             db.query(models.Evaluation)
             .filter(
                 models.Evaluation.employee_id == employee.id,
-                models.Evaluation.created_by == "WPS sample seed",
+                models.Evaluation.created_by == "WPS client seed",
             )
             .first()
         )
-        if not existing_score:
+        if not existing:
             evaluation = schemas.EvaluationCreate(
                 employee_id=employee.id,
-                evaluation_date=date(2026, 11, 30),
-                overall_comment="Sample supervisor review for demonstration purposes.",
+                evaluation_date=date.today(),
+                overall_comment="Imported from WPS Master Sheet (3-month review).",
                 dimensions=[
                     schemas.DimensionScoreCreate(
-                        dimension_name=dimension,
-                        score=sample["scores"][dimension_index],
+                        dimension_name=DIMENSIONS[i],
+                        score=sample["scores"][i],
                     )
-                    for dimension_index, dimension in enumerate(DIMENSIONS)
+                    for i in range(len(DIMENSIONS))
                 ],
             )
-            crud.create_evaluation(db, evaluation, created_by="WPS sample seed")
-            seeded["hr_scores"] += 1
+            crud.create_evaluation(db, evaluation, created_by="WPS client seed")
+            seeded["evaluations"] += 1
+            seeded["dimensions"] += len(DIMENSIONS)
 
     db.commit()
     return seeded
@@ -175,10 +90,7 @@ def main() -> None:
     Base.metadata.create_all(bind=engine)
     with SessionLocal() as db:
         counts = seed_demo_data(db)
-    print(
-        "WPS sample data ready: "
-        + ", ".join(f"{count} {name} added" for name, count in counts.items())
-    )
+    print("WPS client data seeded:", counts)
 
 
 if __name__ == "__main__":
