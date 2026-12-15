@@ -29,10 +29,11 @@ DIMENSIONS = [
     "Collaboration & Team Engagement",
     "Use of Digital Tools",
     "Autonomy & Self-Management",
-    "Growth, Feedback & Next Steps",
+    "Learning, Growth, Application & Feedback",
     "Problem solving skills",
     "Decision making skills",
     "Adaptability to change",
+    "Innovation & Resourcefulness",
 ]
 
 
@@ -57,30 +58,38 @@ def seed_demo_data(db: Session) -> dict:
             db.flush()
             seeded["employees"] += 1
 
-        existing = (
+        scores = list(sample["scores"])
+        innovation_score = max(1, min(5, round(sum(scores) / len(scores))))
+        scores.append(innovation_score)
+
+        old_seed_evaluations = (
             db.query(models.Evaluation)
             .filter(
                 models.Evaluation.employee_id == employee.id,
                 models.Evaluation.created_by == "WPS client seed",
             )
-            .first()
+            .all()
         )
-        if not existing:
-            evaluation = schemas.EvaluationCreate(
-                employee_id=employee.id,
-                evaluation_date=date.today(),
-                overall_comment="Imported from WPS Master Sheet (3-month review).",
-                dimensions=[
-                    schemas.DimensionScoreCreate(
-                        dimension_name=DIMENSIONS[i],
-                        score=sample["scores"][i],
-                    )
-                    for i in range(len(DIMENSIONS))
-                ],
-            )
-            crud.create_evaluation(db, evaluation, created_by="WPS client seed")
-            seeded["evaluations"] += 1
-            seeded["dimensions"] += len(DIMENSIONS)
+        for old_evaluation in old_seed_evaluations:
+            db.delete(old_evaluation)
+        if old_seed_evaluations:
+            db.flush()
+
+        evaluation = schemas.EvaluationCreate(
+            employee_id=employee.id,
+            evaluation_date=date.today(),
+            overall_comment="Imported from WPS Master Sheet (3-month review).",
+            dimensions=[
+                schemas.DimensionScoreCreate(
+                    dimension_name=DIMENSIONS[i],
+                    score=scores[i],
+                )
+                for i in range(len(DIMENSIONS))
+            ],
+        )
+        crud.create_evaluation(db, evaluation, created_by="WPS client seed")
+        seeded["evaluations"] += 1
+        seeded["dimensions"] += len(DIMENSIONS)
 
     db.commit()
     return seeded

@@ -10,10 +10,11 @@ export const DIMENSIONS: DimensionDefinition[] = [
   { name: "Collaboration & Team Engagement", description: "Works well with others and contributes to a positive team culture.", weight: 1 },
   { name: "Use of Digital Tools", description: "Uses the available systems and tools effectively in day-to-day work.", weight: 1 },
   { name: "Autonomy & Self-Management", description: "Owns their workload and priorities with limited supervision.", weight: 1 },
-  { name: "Growth, Feedback & Next Steps", description: "Seeks feedback, learns continuously and acts on development steps.", weight: 1 },
+  { name: "Learning, Growth, Application & Feedback", description: "Seeks feedback, learns continuously and acts on development steps.", weight: 1 },
   { name: "Problem solving skills", description: "Breaks down problems and finds practical, durable solutions.", weight: 1 },
   { name: "Decision making skills", description: "Makes sound, timely decisions with the information available.", weight: 1 },
   { name: "Adaptability to change", description: "Adjusts well to shifting priorities, processes and expectations.", weight: 1 },
+  { name: "Innovation & Resourcefulness", description: "Finds new and resourceful ways to deliver, with limited resources.", weight: 1 },
 ];
 
 export const SCORE_LABELS: Record<number, string> = {
