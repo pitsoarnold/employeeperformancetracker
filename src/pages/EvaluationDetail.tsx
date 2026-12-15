@@ -20,6 +20,7 @@ import { RaciPanel } from "@/components/RaciPanel";
 import { IncentiveCard } from "@/components/IncentiveCard";
 import { api, queryKeys } from "@/services/api";
 import type { DimensionRating, EvaluationStage } from "@/types";
+import { useAuth } from "@/context/AuthContext";
 
 const STAGES: EvaluationStage[] = ["Draft", "Pending Supervisor", "Pending HR", "Completed"];
 
@@ -35,21 +36,6 @@ const STAGE_COLORS: Record<EvaluationStage, string> = {
  * we try the common ones. If none are found, callers should fall back to showing
  * the action and let the backend enforce permission (403).
  */
-function getCurrentUserRole(): string | null {
-  if (typeof window === "undefined") return null;
-  for (const key of ["wps.user", "wps.currentUser", "user", "currentUser"]) {
-    try {
-      const raw = window.localStorage.getItem(key);
-      if (!raw) continue;
-      const parsed = JSON.parse(raw) as { role?: unknown };
-      if (typeof parsed?.role === "string") return parsed.role;
-    } catch {
-      // ignore malformed values
-    }
-  }
-  return null;
-}
-
 function actionForStatus(status: EvaluationStage): { stage: Stage; cta: string } | null {
   if (status === "Draft") return { stage: "self", cta: "Submit self-evaluation" };
   if (status === "Pending Supervisor")
@@ -142,6 +128,7 @@ function buildComparisonRows(
 }
 
 export function EvaluationDetailPage({ id }: { id: string }) {
+  const { user } = useAuth();
   const [downloading, setDownloading] = useState(false);
   const [submitStage, setSubmitStage] = useState<Stage | null>(null);
 
@@ -183,7 +170,7 @@ export function EvaluationDetailPage({ id }: { id: string }) {
   const data = evaluation.data;
   const status: EvaluationStage = data.status ?? "Draft";
   const employeeName = data.employee_name ?? employeeQuery.data?.name ?? "Employee";
-  const role = getCurrentUserRole();
+  const role = user?.role ?? null;
   const action = actionForStatus(status);
   const canAct = action !== null && roleCanAct(role, action.stage);
 
@@ -277,8 +264,14 @@ export function EvaluationDetailPage({ id }: { id: string }) {
                 <TableHead>Dimension</TableHead>
                 <TableHead>Initial</TableHead>
                 <TableHead>Self</TableHead>
-                <TableHead>Supervisor</TableHead>
-                <TableHead>HR</TableHead>
+                {role !== "employee" || status === "Completed" ? (
+                  <TableHead>Supervisor</TableHead>
+                ) : null}
+                {role === "admin" ||
+                role === "hr" ||
+                ((role === "supervisor" || role === "employee") && status === "Completed") ? (
+                  <TableHead>HR</TableHead>
+                ) : null}
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -291,12 +284,18 @@ export function EvaluationDetailPage({ id }: { id: string }) {
                   <TableCell>
                     {row.self !== undefined ? <ScoreBadge score={row.self} /> : "—"}
                   </TableCell>
-                  <TableCell>
-                    {row.supervisor !== undefined ? <ScoreBadge score={row.supervisor} /> : "—"}
-                  </TableCell>
-                  <TableCell>
-                    {row.hr !== undefined ? <ScoreBadge score={row.hr} /> : "—"}
-                  </TableCell>
+                  {role !== "employee" || status === "Completed" ? (
+                    <TableCell>
+                      {row.supervisor !== undefined ? <ScoreBadge score={row.supervisor} /> : "—"}
+                    </TableCell>
+                  ) : null}
+                  {role === "admin" ||
+                  role === "hr" ||
+                  ((role === "supervisor" || role === "employee") && status === "Completed") ? (
+                    <TableCell>
+                      {row.hr !== undefined ? <ScoreBadge score={row.hr} /> : "—"}
+                    </TableCell>
+                  ) : null}
                 </TableRow>
               ))}
             </TableBody>

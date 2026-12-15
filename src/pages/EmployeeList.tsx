@@ -6,8 +6,10 @@ import { ConfirmationDialog } from "@/components/ConfirmationDialog";
 import { EmployeeTable } from "@/components/EmployeeTable";
 import { api, queryKeys } from "@/services/api";
 import type { Employee } from "@/types";
+import { useAuth } from "@/context/AuthContext";
 
 export function EmployeeListPage() {
+  const { user } = useAuth();
   const queryClient = useQueryClient();
   const [target, setTarget] = useState<Employee | null>(null);
 
@@ -36,6 +38,7 @@ export function EmployeeListPage() {
           employees={employees.data ?? []}
           loading={employees.isLoading}
           onDelete={setTarget}
+          role={user?.role ?? null}
         />
       </Card>
 

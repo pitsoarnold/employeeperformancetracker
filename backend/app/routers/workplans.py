@@ -54,6 +54,8 @@ def workplan_payload(workplan: models.Workplan) -> dict:
 def verify_employee_scope(employee: models.Employee, current_user: models.AdminUser) -> None:
     if current_user.role == "employee" and current_user.email != employee.email:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Employees can only access their own workplans")
+    if current_user.role == "supervisor" and employee.supervisor_id != current_user.id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Supervisors can only access their team workplans")
 
 
 @router.get("/workplans", response_model=list[schemas.WorkplanOut])
@@ -71,6 +73,10 @@ def list_workplans(
         if not employee:
             return []
         query = query.filter(models.Workplan.employee_id == employee.id)
+    elif current_user.role == "supervisor":
+        query = query.join(models.Employee).filter(models.Employee.supervisor_id == current_user.id)
+    elif current_user.role not in {"admin", "hr"}:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="You cannot view workplans")
     elif employee_id is not None:
         query = query.filter(models.Workplan.employee_id == employee_id)
 
@@ -83,6 +89,8 @@ def create_workplan(
     db: Session = Depends(get_db),
     current_user: models.AdminUser = Depends(get_current_user),
 ):
+    if current_user.role not in {"admin", "hr", "supervisor"}:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Employees cannot create workplans")
     employee = db.query(models.Employee).filter(
         models.Employee.id == form_data.employee_id,
         models.Employee.is_active.is_(True),

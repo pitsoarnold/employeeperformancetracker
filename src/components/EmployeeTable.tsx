@@ -31,9 +31,12 @@ interface EmployeeTableProps {
   employees: Employee[];
   loading?: boolean;
   onDelete: (employee: Employee) => void;
+  role?: string | null;
 }
 
-export function EmployeeTable({ employees, loading, onDelete }: EmployeeTableProps) {
+export function EmployeeTable({ employees, loading, onDelete, role }: EmployeeTableProps) {
+  const canManage = role === "admin" || role === "hr";
+  const canDelete = role === "admin" || role === "hr";
   const navigate = useNavigate();
   const [search, setSearch] = useState("");
   const [department, setDepartment] = useState("all");
@@ -116,12 +119,14 @@ export function EmployeeTable({ employees, loading, onDelete }: EmployeeTablePro
             </Select>
           </div>
         </div>
-        <Button asChild>
-          <Link to="/employees/new">
-            <UserPlus className="size-4" />
-            Add Employee
-          </Link>
-        </Button>
+        {canManage ? (
+          <Button asChild>
+            <Link to="/employees/new">
+              <UserPlus className="size-4" />
+              Add Employee
+            </Link>
+          </Button>
+        ) : null}
       </div>
 
       <div className="border-border overflow-hidden rounded-lg border">
@@ -172,9 +177,7 @@ export function EmployeeTable({ employees, loading, onDelete }: EmployeeTablePro
                   <TableRow
                     key={employee.id}
                     className="odd:bg-card even:bg-muted/40 cursor-pointer"
-                    onClick={() =>
-                      navigate({ to: "/employees/$id", params: { id: employee.id } })
-                    }
+                    onClick={() => navigate({ to: "/employees/$id", params: { id: employee.id } })}
                   >
                     <TableCell>
                       <div className="flex items-center gap-3">
@@ -199,20 +202,24 @@ export function EmployeeTable({ employees, loading, onDelete }: EmployeeTablePro
                             <Eye className="size-4" />
                           </Link>
                         </Button>
-                        <Button variant="ghost" size="icon" asChild title="Edit">
-                          <Link to="/employees/$id/edit" params={{ id: employee.id }}>
-                            <Pencil className="size-4" />
-                          </Link>
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          title="Delete"
-                          className="text-destructive hover:text-destructive"
-                          onClick={() => onDelete(employee)}
-                        >
-                          <Trash2 className="size-4" />
-                        </Button>
+                        {canManage ? (
+                          <Button variant="ghost" size="icon" asChild title="Edit">
+                            <Link to="/employees/$id/edit" params={{ id: employee.id }}>
+                              <Pencil className="size-4" />
+                            </Link>
+                          </Button>
+                        ) : null}
+                        {canDelete ? (
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            title="Delete"
+                            className="text-destructive hover:text-destructive"
+                            onClick={() => onDelete(employee)}
+                          >
+                            <Trash2 className="size-4" />
+                          </Button>
+                        ) : null}
                       </div>
                     </TableCell>
                   </TableRow>

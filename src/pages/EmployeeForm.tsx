@@ -37,6 +37,7 @@ export function EmployeeFormPage({ id }: { id?: string }) {
     email: "",
     department: "",
     job_title: "",
+    branch: "",
   });
   const [errors, setErrors] = useState<Errors>({});
   const [apiError, setApiError] = useState<string | null>(null);
@@ -48,6 +49,7 @@ export function EmployeeFormPage({ id }: { id?: string }) {
         email: existing.data.email,
         department: existing.data.department,
         job_title: existing.data.job_title,
+        branch: existing.data.branch ?? "",
       });
     }
   }, [existing.data]);
@@ -72,7 +74,8 @@ export function EmployeeFormPage({ id }: { id?: string }) {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()))
       next.email = "Enter a valid email address";
     if (!form.department) next.department = "Department is required";
-    if (form.job_title.trim().length < 2) next.job_title = "Job title must be at least 2 characters";
+    if (form.job_title.trim().length < 2)
+      next.job_title = "Job title must be at least 2 characters";
     setErrors(next);
     if (Object.keys(next).length > 0) return;
     save.mutate({
@@ -80,6 +83,7 @@ export function EmployeeFormPage({ id }: { id?: string }) {
       email: form.email.trim(),
       department: form.department,
       job_title: form.job_title.trim(),
+      branch: form.branch?.trim() || null,
     });
   }
 
@@ -168,6 +172,16 @@ export function EmployeeFormPage({ id }: { id?: string }) {
               ) : null}
             </div>
 
+            <div className="space-y-1.5">
+              <Label htmlFor="branch">Branch</Label>
+              <Input
+                id="branch"
+                value={form.branch ?? ""}
+                onChange={(event) => setForm({ ...form, branch: event.target.value })}
+                placeholder="Maseru"
+              />
+            </div>
+
             {apiError ? (
               <div className="border-destructive/30 bg-destructive/10 text-destructive rounded-md border p-3 text-sm">
                 {apiError}
@@ -179,7 +193,11 @@ export function EmployeeFormPage({ id }: { id?: string }) {
                 {save.isPending ? <Loader2 className="size-4 animate-spin" /> : null}
                 {isEdit ? "Save changes" : "Create employee"}
               </Button>
-              <Button type="button" variant="outline" onClick={() => navigate({ to: "/employees" })}>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => navigate({ to: "/employees" })}
+              >
                 Cancel
               </Button>
             </div>

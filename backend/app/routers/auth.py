@@ -9,8 +9,8 @@ from app.security import get_password_hash
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
 def require_admin(current_user: models.AdminUser = Depends(get_current_user)):
-    if current_user.role not in {"admin", "hr"}:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Administrator or HR access required")
+    if current_user.role != "admin":
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Administrator access required")
     return current_user
 
 

@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/table";
 import { api, queryKeys } from "@/services/api";
 import type { EvaluationStage, EvaluationWorkflowItem } from "@/types";
+import { useAuth } from "@/context/AuthContext";
 
 const STAGE_COLORS: Record<EvaluationStage, string> = {
   Draft: "bg-muted text-muted-foreground border-border",
@@ -21,21 +22,6 @@ const STAGE_COLORS: Record<EvaluationStage, string> = {
   "Pending HR": "bg-blue-500/10 text-blue-600 border-blue-500/30",
   Completed: "bg-green-500/10 text-green-600 border-green-500/30",
 };
-
-function getCurrentUserRole(): string | null {
-  if (typeof window === "undefined") return null;
-  for (const key of ["wps.user", "wps.currentUser", "user", "currentUser"]) {
-    try {
-      const raw = window.localStorage.getItem(key);
-      if (!raw) continue;
-      const parsed = JSON.parse(raw) as { role?: unknown };
-      if (typeof parsed?.role === "string") return parsed.role;
-    } catch {
-      // ignore malformed values
-    }
-  }
-  return null;
-}
 
 interface HeadingMeta {
   title: string;
@@ -104,7 +90,8 @@ function PendingRow({ item }: { item: EvaluationWorkflowItem }) {
 }
 
 export function EvaluationWorkflowPage() {
-  const role = getCurrentUserRole();
+  const { user } = useAuth();
+  const role = user?.role ?? null;
   const heading = headingForRole(role);
   const workflow = useQuery({
     queryKey: queryKeys.workflowPending,

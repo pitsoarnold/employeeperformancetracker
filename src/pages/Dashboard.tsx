@@ -25,6 +25,10 @@ export function DashboardPage() {
   const { user } = useAuth();
   const summary = useQuery({ queryKey: queryKeys.dashboard, queryFn: api.getDashboardSummary });
   const employees = useQuery({ queryKey: queryKeys.employees, queryFn: api.listEmployees });
+  const pending = useQuery({
+    queryKey: queryKeys.workflowPending,
+    queryFn: api.getPendingWorkflow,
+  });
 
   const recent = (employees.data ?? []).slice(0, 5);
 
@@ -38,18 +42,22 @@ export function DashboardPage() {
           </p>
         </div>
         <div className="flex gap-2">
-          <Button asChild>
-            <Link to="/employees/new">
-              <UserPlus className="size-4" />
-              Add Employee
-            </Link>
-          </Button>
-          <Button variant="outline" asChild>
-            <Link to="/employees">
-              <ClipboardList className="size-4" />
-              Start Evaluation
-            </Link>
-          </Button>
+          {user?.role === "admin" || user?.role === "hr" ? (
+            <Button asChild>
+              <Link to="/employees/new">
+                <UserPlus className="size-4" />
+                Add Employee
+              </Link>
+            </Button>
+          ) : null}
+          {user?.role === "admin" || user?.role === "hr" || user?.role === "supervisor" ? (
+            <Button variant="outline" asChild>
+              <Link to="/employees">
+                <ClipboardList className="size-4" />
+                Start Evaluation
+              </Link>
+            </Button>
+          ) : null}
         </div>
       </div>
 
@@ -81,41 +89,59 @@ export function DashboardPage() {
         />
       </div>
 
-      <Card className="p-6">
-        <h3 className="text-foreground font-semibold">Average score by department</h3>
-        {summary.isLoading ? (
-          <Skeleton className="h-64 w-full" />
-        ) : (summary.data?.department_breakdown ?? []).length === 0 ? (
-          <EmptyState
-            icon={BarChart3}
-            title="No department data yet"
-            description="Complete evaluations to see departmental averages here."
-          />
-        ) : (
-          <div className="h-72 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={summary.data?.department_breakdown ?? []}>
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
-                <XAxis
-                  dataKey="department"
-                  tick={{ fontSize: 12 }}
-                  stroke="var(--muted-foreground)"
-                />
-                <YAxis domain={[0, 5]} tick={{ fontSize: 12 }} stroke="var(--muted-foreground)" />
-                <Tooltip
-                  contentStyle={{
-                    background: "var(--card)",
-                    border: "1px solid var(--border)",
-                    borderRadius: "0.5rem",
-                    fontSize: "0.8rem",
-                  }}
-                  formatter={(value: number) => [value.toFixed(2), "Average score"]}
-                />
-                <Bar dataKey="average_score" fill="var(--primary)" radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        )}
+      {user?.role === "admin" || user?.role === "hr" ? (
+        <Card className="p-6">
+          <h3 className="text-foreground font-semibold">Average score by department</h3>
+          {summary.isLoading ? (
+            <Skeleton className="h-64 w-full" />
+          ) : (summary.data?.department_breakdown ?? []).length === 0 ? (
+            <EmptyState
+              icon={BarChart3}
+              title="No department data yet"
+              description="Complete evaluations to see departmental averages here."
+            />
+          ) : (
+            <div className="h-72 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={summary.data?.department_breakdown ?? []}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+                  <XAxis
+                    dataKey="department"
+                    tick={{ fontSize: 12 }}
+                    stroke="var(--muted-foreground)"
+                  />
+                  <YAxis domain={[0, 5]} tick={{ fontSize: 12 }} stroke="var(--muted-foreground)" />
+                  <Tooltip
+                    contentStyle={{
+                      background: "var(--card)",
+                      border: "1px solid var(--border)",
+                      borderRadius: "0.5rem",
+                      fontSize: "0.8rem",
+                    }}
+                    formatter={(value: number) => [value.toFixed(2), "Average score"]}
+                  />
+                  <Bar dataKey="average_score" fill="var(--primary)" radius={[4, 4, 0, 0]} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          )}
+        </Card>
+      ) : null}
+
+      <Card className="p-4">
+        <p className="text-sm">
+          {user?.role === "employee"
+            ? "Pending my self-evaluation"
+            : user?.role === "supervisor"
+              ? "Pending my review"
+              : "Pending HR finalization"}
+          : <span className="font-semibold">{pending.data?.length ?? 0}</span>
+        </p>
+        {user?.role === "employee" ? (
+          <Button variant="link" className="px-0" asChild>
+            <Link to="/evaluations/workflow">View my evaluations</Link>
+          </Button>
+        ) : null}
       </Card>
 
       <Card className="p-6">

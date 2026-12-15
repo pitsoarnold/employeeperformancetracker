@@ -3,13 +3,8 @@ import { ClipboardCheck, LayoutDashboard, ListChecks, LogOut, Users, X } from "l
 import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-
-const links = [
-  { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { to: "/employees", label: "Employees", icon: Users },
-  { to: "/evaluations/workflow", label: "Evaluation Workflow", icon: ListChecks },
-  { to: "/workplans", label: "Workplans & Reports", icon: ClipboardCheck },
-] as const;
+import { useAuth } from "@/context/AuthContext";
+import { Settings } from "lucide-react";
 
 interface SidebarProps {
   open: boolean;
@@ -18,6 +13,31 @@ interface SidebarProps {
 }
 
 export function Sidebar({ open, onClose, onLogout }: SidebarProps) {
+  const { user, isReady } = useAuth();
+  const role = isReady ? user?.role : null;
+  const links = [
+    { to: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+    ...(role === "admin" || role === "hr"
+      ? [{ to: "/employees", label: "Employees", icon: Users }]
+      : role === "supervisor"
+        ? [{ to: "/employees", label: "My Team", icon: Users }]
+        : role === "employee"
+          ? [{ to: "/employees", label: "My Evaluations", icon: Users }]
+          : []),
+    ...(role === "employee" || role === "supervisor" || role === "hr" || role === "admin"
+      ? [{ to: "/evaluations/workflow", label: "Evaluation Workflow", icon: ListChecks }]
+      : []),
+    ...(role === "employee" || role === "supervisor" || role === "hr" || role === "admin"
+      ? [
+          {
+            to: "/workplans",
+            label: role === "employee" ? "My Workplan" : "Workplans & Reports",
+            icon: ClipboardCheck,
+          },
+        ]
+      : []),
+    ...(role === "admin" ? [{ to: "/settings", label: "Settings", icon: Settings }] : []),
+  ];
   return (
     <>
       {open ? (
