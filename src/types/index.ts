@@ -96,11 +96,7 @@ export interface DimensionScore {
 
 // ---------- 360 Evaluation Workflow ----------
 
-export type EvaluationStage =
-  | "Draft"
-  | "Pending Supervisor"
-  | "Pending HR"
-  | "Completed";
+export type EvaluationStage = "Draft" | "Pending Supervisor" | "Pending HR" | "Completed";
 
 /**
  * A single dimension score inside a stage submission.

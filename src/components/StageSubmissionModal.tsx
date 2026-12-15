@@ -47,9 +47,7 @@ function buildInitialDimensions(evaluation: Evaluation, stage: Stage): Dimension
       : stage === "supervisor"
         ? evaluation.employee_self_rating
         : evaluation.supervisor_rating;
-  const previousByName = new Map(
-    (previous ?? []).map((d) => [d.dimension_name, d] as const),
-  );
+  const previousByName = new Map((previous ?? []).map((d) => [d.dimension_name, d] as const));
   return evaluation.dimensions.map<DimensionRating>((d) => {
     const prev = previousByName.get(d.dimension_name);
     return {

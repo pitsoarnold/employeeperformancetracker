@@ -5,6 +5,12 @@ $backendDirectory = Join-Path $projectRoot 'backend'
 $python = Join-Path $backendDirectory 'venv312\Scripts\python.exe'
 $backendExecutable = Join-Path $backendDirectory 'dist\wps-backend.exe'
 $backendPort = 8000
+$previousNodeOptions = $env:NODE_OPTIONS
+$env:NODE_OPTIONS = if ($env:NODE_OPTIONS) {
+    "$($env:NODE_OPTIONS) --max-old-space-size=4096"
+} else {
+    "--max-old-space-size=4096"
+}
 
 function Test-BackendPortAvailable {
     $listener = [System.Net.Sockets.TcpListener]::new([System.Net.IPAddress]::Loopback, $backendPort)
@@ -157,6 +163,7 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'PyInstaller failed.' }
     }
     finally {
+        $env:NODE_OPTIONS = $previousNodeOptions
         Pop-Location
     }
 

@@ -94,10 +94,9 @@ function StageProgress({ status }: { status: EvaluationStage }) {
               </p>
               {i < STAGES.length - 1 ? (
                 <div
-                  className={[
-                    "h-0.5 flex-1",
-                    i < currentIndex ? "bg-primary" : "bg-border",
-                  ].join(" ")}
+                  className={["h-0.5 flex-1", i < currentIndex ? "bg-primary" : "bg-border"].join(
+                    " ",
+                  )}
                 />
               ) : null}
             </div>
@@ -259,8 +258,7 @@ export function EvaluationDetailPage({ id }: { id: string }) {
                   "Submit your self-evaluation to start the review cycle."}
                 {action.stage === "supervisor" &&
                   "Review the self-evaluation and submit your supervisor rating."}
-                {action.stage === "hr" &&
-                  "Finalize the evaluation to close the 360 review cycle."}
+                {action.stage === "hr" && "Finalize the evaluation to close the 360 review cycle."}
               </p>
             </div>
             <Button onClick={() => setSubmitStage(action.stage)}>{action.cta}</Button>

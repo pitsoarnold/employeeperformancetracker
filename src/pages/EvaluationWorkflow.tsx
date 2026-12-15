@@ -46,15 +46,13 @@ function headingForRole(role: string | null): HeadingMeta {
   if (role === "employee") {
     return {
       title: "Your evaluations awaiting self-submission",
-      description:
-        "Submit your self-evaluation to send it to your supervisor for review.",
+      description: "Submit your self-evaluation to send it to your supervisor for review.",
     };
   }
   if (role === "supervisor") {
     return {
       title: "Evaluations awaiting your review",
-      description:
-        "Review each employee's self-evaluation, then submit your supervisor rating.",
+      description: "Review each employee's self-evaluation, then submit your supervisor rating.",
     };
   }
   if (role === "admin" || role === "hr") {
@@ -94,11 +92,7 @@ function PendingRow({ item }: { item: EvaluationWorkflowItem }) {
         <StatusBadge status={item.status} />
       </TableCell>
       <TableCell className="text-right">
-        <Link
-          to="/evaluations/$id"
-          params={{ id: String(item.id) }}
-          className="inline-flex"
-        >
+        <Link to="/evaluations/$id" params={{ id: String(item.id) }} className="inline-flex">
           <Button size="sm" variant="outline">
             Review
             <ArrowRight className="ml-1 size-3" />
@@ -128,15 +122,11 @@ export function EvaluationWorkflowPage() {
         <Skeleton className="h-48 w-full" />
       ) : workflow.isError ? (
         <div className="border-destructive/30 bg-destructive/10 text-destructive rounded-md border p-3 text-sm">
-          {workflow.error instanceof Error
-            ? workflow.error.message
-            : "Could not load workflow."}
+          {workflow.error instanceof Error ? workflow.error.message : "Could not load workflow."}
         </div>
       ) : !workflow.data || workflow.data.length === 0 ? (
         <Card className="p-8 text-center">
-          <p className="text-muted-foreground text-sm">
-            Nothing pending your action right now.
-          </p>
+          <p className="text-muted-foreground text-sm">Nothing pending your action right now.</p>
         </Card>
       ) : (
         <Card className="p-0">
