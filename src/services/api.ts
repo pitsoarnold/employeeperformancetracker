@@ -14,6 +14,7 @@ import type {
   RaciRow,
   RaciStage,
   IncentiveResult,
+  Settings,
   LoginResponse,
   PerformanceOverview,
   Report,
@@ -245,6 +246,9 @@ export const api = {
     request<RaciRow[]>(`/raci/${stage}`),
   getIncentive: (evaluationId: string) =>
     request<IncentiveResult>(`/evaluations/${evaluationId}/incentive`),
+  getSettings: () => request<Settings>("/settings"),
+  updateSettings: (settings: Settings) =>
+    request<Settings>("/settings", { method: "PUT", body: settings }),
 };
 
 export const queryKeys = {

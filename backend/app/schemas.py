@@ -56,6 +56,8 @@ class EmployeeBase(BaseModel):
     email: EmailStr
     department: str
     job_title: str
+    branch: Optional[str] = None
+    supervisor_id: Optional[int] = None
 
 class EmployeeCreate(EmployeeBase):
     pass
@@ -65,6 +67,8 @@ class EmployeeUpdate(BaseModel):
     email: Optional[EmailStr] = None
     department: Optional[str] = None
     job_title: Optional[str] = None
+    branch: Optional[str] = None
+    supervisor_id: Optional[int] = None
 
 class EmployeeOut(EmployeeBase):
     id: int
@@ -150,6 +154,16 @@ class IncentiveResult(BaseModel):
     eligible: bool
     band: str
     explanation: str
+
+class SettingsOut(BaseModel):
+    firm_name: str
+    deployment_mode: Literal["local", "lan", "cloud"]
+    server_url: Optional[str] = None
+
+class SettingsUpdate(BaseModel):
+    firm_name: str = Field(..., min_length=1, max_length=160)
+    deployment_mode: Literal["local", "lan", "cloud"]
+    server_url: Optional[str] = None
 
 class EvaluationWorkflowItem(BaseModel):
     id: int

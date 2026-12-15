@@ -29,11 +29,23 @@ class Employee(Base):
     department = Column(String, nullable=False)
     job_title = Column(String, nullable=False)
     is_active = Column(Boolean, default=True)  # soft delete
+    branch = Column(String, nullable=True, index=True)
+    supervisor_id = Column(Integer, ForeignKey("admin_users.id"), nullable=True, index=True)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
     evaluations = relationship("Evaluation", back_populates="employee", cascade="all, delete-orphan")
     workplans = relationship("Workplan", back_populates="employee", cascade="all, delete-orphan")
+    supervisor = relationship("AdminUser", foreign_keys=[supervisor_id])
+
+
+class Settings(Base):
+    __tablename__ = "settings"
+
+    id = Column(Integer, primary_key=True, default=1)
+    firm_name = Column(String, nullable=False, default="WPS")
+    deployment_mode = Column(String, nullable=False, default="local")
+    server_url = Column(String, nullable=True)
 
 
 class Workplan(Base):

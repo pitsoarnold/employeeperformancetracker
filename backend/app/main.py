@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import inspect, text
 from app.database import engine, Base, SessionLocal
-from app.routers import auth, employees, evaluations, dashboard, reports, workplans, performance, raci
+from app.routers import auth, employees, evaluations, dashboard, reports, workplans, performance, raci, settings
 from app import models, crud
 
 # Create tables
@@ -36,6 +36,20 @@ with engine.begin() as connection:
         connection.execute(text("ALTER TABLE evaluations ADD COLUMN supervisor_rating JSON"))
     if "hr_final_rating" not in evaluation_columns:
         connection.execute(text("ALTER TABLE evaluations ADD COLUMN hr_final_rating JSON"))
+    employee_columns = {column["name"] for column in inspect(engine).get_columns("employees")}
+    if "branch" not in employee_columns:
+        connection.execute(text("ALTER TABLE employees ADD COLUMN branch TEXT"))
+    if "supervisor_id" not in employee_columns:
+        connection.execute(text("ALTER TABLE employees ADD COLUMN supervisor_id INTEGER"))
+    connection.execute(text(
+        "CREATE TABLE IF NOT EXISTS settings "
+        "(id INTEGER PRIMARY KEY, firm_name VARCHAR NOT NULL DEFAULT 'WPS', "
+        "deployment_mode VARCHAR NOT NULL DEFAULT 'local', server_url VARCHAR)"
+    ))
+    with SessionLocal() as db:
+        if db.query(models.Settings).filter(models.Settings.id == 1).first() is None:
+            db.add(models.Settings(id=1, firm_name="WPS", deployment_mode="local", server_url=None))
+            db.commit()
 
 # Seed admin user if not exists
 def seed_admin():
@@ -89,6 +103,7 @@ app.include_router(reports.router)
 app.include_router(workplans.router)
 app.include_router(performance.router)
 app.include_router(raci.router)
+app.include_router(settings.router)
 
 @app.get("/")
 def root():

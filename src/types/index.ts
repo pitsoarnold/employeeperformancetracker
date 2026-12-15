@@ -101,6 +101,8 @@ export interface Employee {
   created_at: string;
   updated_at: string;
   latest_score?: number | null | undefined;
+  branch?: string | null;
+  supervisor_id?: number | null;
 }
 
 export interface DimensionScore {
@@ -227,6 +229,14 @@ export interface EmployeeInput {
   email: string;
   department: string;
   job_title: string;
+  branch?: string | null;
+  supervisor_id?: number | null;
+}
+
+export interface Settings {
+  firm_name: string;
+  deployment_mode: "local" | "lan" | "cloud";
+  server_url?: string | null;
 }
 
 export interface EvaluationInput {
