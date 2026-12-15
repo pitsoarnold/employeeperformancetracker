@@ -5,6 +5,7 @@ from app.database import get_db, commit_and_backup
 from app import schemas, crud
 from app.auth import get_current_user
 from app.models import AdminUser, Employee, Evaluation, EvaluationStatus, Feedback
+from app import raci
 
 router = APIRouter(prefix="/api", tags=["evaluations"])
 
@@ -29,7 +30,23 @@ def _check_access(evaluation: Evaluation, user: AdminUser) -> None:
 
 
 def _check_stage(evaluation: Evaluation, user: AdminUser, role: str) -> None:
-    if user.role != role and not (role == "hr" and user.role == "admin"):
+    stage_by_role = {
+        "employee": "self_eval",
+        "supervisor": "supervisor_eval",
+        "hr": "hr_finalize",
+    }
+    stage = stage_by_role[role]
+    if role == "hr" and user.role == "admin":
+        role_allowed = raci.user_can_act(stage, "admin")
+    else:
+        role_allowed = raci.user_can_act(stage, user.role)
+    if role == "employee":
+        role_allowed = role_allowed and user.role == "employee"
+    elif role == "supervisor":
+        role_allowed = role_allowed and user.role == "supervisor"
+    elif role == "hr":
+        role_allowed = role_allowed and user.role in {"hr", "admin"}
+    if not role_allowed:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=f"Only {role} reviewers can submit this stage")
     _check_access(evaluation, user)
 

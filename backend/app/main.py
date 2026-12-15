@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import inspect, text
 from app.database import engine, Base, SessionLocal
-from app.routers import auth, employees, evaluations, dashboard, reports, workplans, performance
+from app.routers import auth, employees, evaluations, dashboard, reports, workplans, performance, raci
 from app import models, crud
 
 # Create tables
@@ -88,6 +88,7 @@ app.include_router(dashboard.router)
 app.include_router(reports.router)
 app.include_router(workplans.router)
 app.include_router(performance.router)
+app.include_router(raci.router)
 
 @app.get("/")
 def root():

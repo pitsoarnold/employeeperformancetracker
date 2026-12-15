@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/table";
 import { ScoreBadge } from "@/components/ScoreBadge";
 import { StageSubmissionModal, type Stage } from "@/components/StageSubmissionModal";
+import { RaciPanel } from "@/components/RaciPanel";
 import { api, queryKeys } from "@/services/api";
 import type { DimensionRating, EvaluationStage } from "@/types";
 
@@ -310,6 +311,19 @@ export function EvaluationDetailPage({ id }: { id: string }) {
           </p>
         </Card>
       ) : null}
+
+      <RaciPanel
+        stage={
+          status === "Draft"
+            ? "self_eval"
+            : status === "Pending Supervisor"
+              ? "supervisor_eval"
+              : status === "Pending HR"
+                ? "hr_finalize"
+                : "hr_finalize"
+        }
+        role={role}
+      />
 
       {submitStage ? (
         <StageSubmissionModal

@@ -162,6 +162,21 @@ export interface FeedbackAggregate {
   response_count: number;
 }
 
+export type RaciCode = "R" | "A" | "C" | "I";
+export type RaciStage =
+  | "workplan"
+  | "report"
+  | "self_eval"
+  | "supervisor_eval"
+  | "hr_finalize"
+  | "incentive";
+export interface RaciRow {
+  role: string;
+  code: RaciCode | null;
+  responsibility: string;
+}
+export type RaciMatrix = Record<RaciStage, RaciRow[]>;
+
 export interface EvaluationWorkflowItem {
   id: number;
   employee_id: number;

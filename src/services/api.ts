@@ -10,6 +10,9 @@ import type {
   EvaluationWorkflowItem,
   Feedback,
   FeedbackAggregate,
+  RaciMatrix,
+  RaciRow,
+  RaciStage,
   LoginResponse,
   PerformanceOverview,
   Report,
@@ -235,6 +238,10 @@ export const api = {
     requireBackend();
     return request<FeedbackAggregate[]>("/feedback/aggregate");
   },
+
+  getRaci: () => request<RaciMatrix>("/raci"),
+  getRaciForStage: (stage: RaciStage) =>
+    request<RaciRow[]>(`/raci/${stage}`),
 };
 
 export const queryKeys = {
@@ -248,4 +255,6 @@ export const queryKeys = {
   performance: ["performance", "overview"] as const,
   workflowPending: ["evaluations", "workflow", "pending"] as const,
   feedbackAggregate: ["feedback", "aggregate"] as const,
+  raci: ["raci"] as const,
+  raciStage: (stage: RaciStage) => ["raci", stage] as const,
 };
