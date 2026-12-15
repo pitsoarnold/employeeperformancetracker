@@ -19,6 +19,7 @@ import { Route as ShellWorkplansRouteImport } from './routes/_shell.workplans'
 import { Route as ShellEmployeesIndexRouteImport } from './routes/_shell.employees.index'
 import { Route as ShellEmployeesNewRouteImport } from './routes/_shell.employees.new'
 import { Route as ShellEvaluationsIdRouteImport } from './routes/_shell.evaluations.$id'
+import { Route as ShellEvaluationsWorkflowRouteImport } from './routes/_shell.evaluations.workflow'
 import { Route as ShellEmployeesIdIndexRouteImport } from './routes/_shell.employees.$id.index'
 import { Route as ShellEmployeesIdEditRouteImport } from './routes/_shell.employees.$id.edit'
 import { Route as ShellEmployeesIdEvaluateRouteImport } from './routes/_shell.employees.$id.evaluate'
@@ -72,6 +73,12 @@ const ShellEvaluationsIdRoute = ShellEvaluationsIdRouteImport.update({
   path: '/evaluations/$id',
   getParentRoute: () => ShellRoute,
 } as any)
+const ShellEvaluationsWorkflowRoute =
+  ShellEvaluationsWorkflowRouteImport.update({
+    id: '/evaluations/workflow',
+    path: '/evaluations/workflow',
+    getParentRoute: () => ShellRoute,
+  } as any)
 const ShellEmployeesIdIndexRoute = ShellEmployeesIdIndexRouteImport.update({
   id: '/employees/$id/',
   path: '/employees/$id/',
@@ -98,6 +105,7 @@ export interface FileRoutesByFullPath {
   '/workplans': typeof ShellWorkplansRoute
   '/employees/new': typeof ShellEmployeesNewRoute
   '/evaluations/$id': typeof ShellEvaluationsIdRoute
+  '/evaluations/workflow': typeof ShellEvaluationsWorkflowRoute
   '/employees/': typeof ShellEmployeesIndexRoute
   '/employees/$id/edit': typeof ShellEmployeesIdEditRoute
   '/employees/$id/evaluate': typeof ShellEmployeesIdEvaluateRoute
@@ -112,6 +120,7 @@ export interface FileRoutesByTo {
   '/workplans': typeof ShellWorkplansRoute
   '/employees/new': typeof ShellEmployeesNewRoute
   '/evaluations/$id': typeof ShellEvaluationsIdRoute
+  '/evaluations/workflow': typeof ShellEvaluationsWorkflowRoute
   '/employees': typeof ShellEmployeesIndexRoute
   '/employees/$id/edit': typeof ShellEmployeesIdEditRoute
   '/employees/$id/evaluate': typeof ShellEmployeesIdEvaluateRoute
@@ -128,6 +137,7 @@ export interface FileRoutesById {
   '/_shell/workplans': typeof ShellWorkplansRoute
   '/_shell/employees/new': typeof ShellEmployeesNewRoute
   '/_shell/evaluations/$id': typeof ShellEvaluationsIdRoute
+  '/_shell/evaluations/workflow': typeof ShellEvaluationsWorkflowRoute
   '/_shell/employees/': typeof ShellEmployeesIndexRoute
   '/_shell/employees/$id/edit': typeof ShellEmployeesIdEditRoute
   '/_shell/employees/$id/evaluate': typeof ShellEmployeesIdEvaluateRoute
@@ -144,6 +154,7 @@ export interface FileRouteTypes {
     | '/workplans'
     | '/employees/new'
     | '/evaluations/$id'
+    | '/evaluations/workflow'
     | '/employees/'
     | '/employees/$id/edit'
     | '/employees/$id/evaluate'
@@ -158,6 +169,7 @@ export interface FileRouteTypes {
     | '/workplans'
     | '/employees/new'
     | '/evaluations/$id'
+    | '/evaluations/workflow'
     | '/employees'
     | '/employees/$id/edit'
     | '/employees/$id/evaluate'
@@ -173,6 +185,7 @@ export interface FileRouteTypes {
     | '/_shell/workplans'
     | '/_shell/employees/new'
     | '/_shell/evaluations/$id'
+    | '/_shell/evaluations/workflow'
     | '/_shell/employees/'
     | '/_shell/employees/$id/edit'
     | '/_shell/employees/$id/evaluate'
@@ -259,6 +272,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ShellEvaluationsIdRouteImport
       parentRoute: typeof ShellRoute
     }
+    '/_shell/evaluations/workflow': {
+      id: '/_shell/evaluations/workflow'
+      path: '/evaluations/workflow'
+      fullPath: '/evaluations/workflow'
+      preLoaderRoute: typeof ShellEvaluationsWorkflowRouteImport
+      parentRoute: typeof ShellRoute
+    }
     '/_shell/employees/$id/': {
       id: '/_shell/employees/$id/'
       path: '/employees/$id'
@@ -288,6 +308,7 @@ interface ShellRouteChildren {
   ShellWorkplansRoute: typeof ShellWorkplansRoute
   ShellEmployeesNewRoute: typeof ShellEmployeesNewRoute
   ShellEvaluationsIdRoute: typeof ShellEvaluationsIdRoute
+  ShellEvaluationsWorkflowRoute: typeof ShellEvaluationsWorkflowRoute
   ShellEmployeesIndexRoute: typeof ShellEmployeesIndexRoute
   ShellEmployeesIdEditRoute: typeof ShellEmployeesIdEditRoute
   ShellEmployeesIdEvaluateRoute: typeof ShellEmployeesIdEvaluateRoute
@@ -299,6 +320,7 @@ const ShellRouteChildren: ShellRouteChildren = {
   ShellWorkplansRoute: ShellWorkplansRoute,
   ShellEmployeesNewRoute: ShellEmployeesNewRoute,
   ShellEvaluationsIdRoute: ShellEvaluationsIdRoute,
+  ShellEvaluationsWorkflowRoute: ShellEvaluationsWorkflowRoute,
   ShellEmployeesIndexRoute: ShellEmployeesIndexRoute,
   ShellEmployeesIdEditRoute: ShellEmployeesIdEditRoute,
   ShellEmployeesIdEvaluateRoute: ShellEmployeesIdEvaluateRoute,
