@@ -179,11 +179,23 @@ class ReportOut(BaseModel):
     class Config:
         from_attributes = True
 
+class WorkplanTask(BaseModel):
+    title: str
+    owner_role: Literal["employee", "supervisor", "hr"] = "employee"
+    start_date: Optional[date] = None
+    due_date: Optional[date] = None
+    status: Literal["Not Started", "In Progress", "Complete", "Blocked"] = "Not Started"
+    kpi: Optional[str] = None
+    action: Optional[str] = None
+    challenge: Optional[str] = None
+    resolution: Optional[str] = None
+
+
 class WorkplanCreate(BaseModel):
     employee_id: int
     title: str = Field(..., min_length=3, max_length=160)
     period: str = Field(..., min_length=3, max_length=40)
-    tasks: List[str] = Field(..., min_length=1, max_length=50)
+    tasks: List[WorkplanTask | str] = Field(..., min_length=1, max_length=50)
 
 class WorkplanOut(BaseModel):
     id: int
@@ -191,7 +203,7 @@ class WorkplanOut(BaseModel):
     employee_name: str
     title: str
     period: str
-    tasks: List[str]
+    tasks: List[WorkplanTask]
     created_at: datetime
     report: Optional[ReportOut] = None
 

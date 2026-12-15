@@ -63,3 +63,45 @@ def test_workplan_report_and_supervisor_score_feed_performance_index(client, aut
     assert employee_performance["self_reported_percentage"] == 50.0
     assert employee_performance["supervisor_score"] == 70.0
     assert employee_performance["performance_index"] == 60.0
+
+
+def test_structured_workplan_tasks_and_unknown_report_task(client, auth_headers):
+    employee = client.post(
+        "/api/employees",
+        headers=auth_headers,
+        json={
+            "name": "Structured Employee",
+            "email": "structured@example.com",
+            "department": "Operations",
+            "job_title": "Coordinator",
+        },
+    ).json()
+    workplan = client.post(
+        "/api/workplans",
+        headers=auth_headers,
+        json={
+            "employee_id": employee["id"],
+            "title": "Structured plan",
+            "period": "2026 Q4",
+            "tasks": [
+                {"title": "One", "owner_role": "employee", "status": "Not Started", "kpi": "K1"},
+                {"title": "Two", "owner_role": "supervisor", "status": "In Progress", "kpi": "K2"},
+                {"title": "Three", "owner_role": "hr", "status": "Complete", "kpi": "K3"},
+            ],
+        },
+    )
+    assert workplan.status_code == 201
+    assert len(workplan.json()["tasks"]) == 3
+    report = client.post(
+        "/api/reports",
+        headers=auth_headers,
+        json={"workplan_id": workplan.json()["id"], "summary": "Two tasks completed", "completed_tasks": ["One", "Two"]},
+    )
+    assert report.status_code == 201
+    assert report.json()["self_reported_percentage"] == 66.7
+    unknown = client.post(
+        "/api/reports",
+        headers=auth_headers,
+        json={"workplan_id": workplan.json()["id"], "summary": "Unknown task attempt", "completed_tasks": ["Unknown"]},
+    )
+    assert unknown.status_code == 422

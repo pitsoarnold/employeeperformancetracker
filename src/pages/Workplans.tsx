@@ -7,8 +7,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/context/AuthContext";
+import { WorkplanTimeline } from "@/components/WorkplanTimeline";
 import { api, queryKeys } from "@/services/api";
-import type { Workplan } from "@/types";
+import type { Workplan, WorkplanInput, WorkplanTask } from "@/types";
 
 function ReportDraft({ workplan }: { workplan: Workplan }) {
   const queryClient = useQueryClient();
@@ -68,13 +69,13 @@ function ReportDraft({ workplan }: { workplan: Workplan }) {
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium">Tasks completed</legend>
         {workplan.tasks.map((task) => (
-          <label key={task} className="flex items-center gap-2 text-sm">
+          <label key={task.title} className="flex items-center gap-2 text-sm">
             <input
               type="checkbox"
-              checked={completedTasks.includes(task)}
-              onChange={() => toggleTask(task)}
+          checked={completedTasks.includes(task.title)}
+          onChange={() => toggleTask(task.title)}
             />
-            {task}
+        {task.title}
           </label>
         ))}
       </fieldset>
@@ -90,6 +91,9 @@ function ReportDraft({ workplan }: { workplan: Workplan }) {
           placeholder="Describe outcomes, evidence, and any blockers."
         />
         <p className="text-muted-foreground text-xs">Your draft is saved on this device.</p>
+      </div>
+      <div className="mt-4">
+        <WorkplanTimeline tasks={workplan.tasks} />
       </div>
       {error || submitReport.error ? (
         <p className="text-destructive text-sm" role="alert">
@@ -117,14 +121,16 @@ export function WorkplansPage() {
       : availableEmployees;
   }, [employees.data, user?.email, user?.role]);
   const [employeeId, setEmployeeId] = useState("");
+  const [taskRows, setTaskRows] = useState<WorkplanTask[]>([
+    { title: "", owner_role: "employee", status: "Not Started" },
+  ]);
 
   useEffect(() => {
     if (!employeeId && employeeOptions.length > 0) setEmployeeId(employeeOptions[0]!.id);
   }, [employeeId, employeeOptions]);
 
   const createWorkplan = useMutation({
-    mutationFn: (input: { employee_id: number; title: string; period: string; tasks: string[] }) =>
-      api.createWorkplan(input),
+    mutationFn: (input: WorkplanInput) => api.createWorkplan(input),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.workplans }),
   });
 
@@ -133,10 +139,13 @@ export function WorkplansPage() {
     setError(null);
     const formElement = event.currentTarget;
     const formData = new FormData(formElement);
-    const tasks = String(formData.get("tasks") ?? "")
-      .split(/\r?\n/)
-      .map((task) => task.trim())
-      .filter(Boolean);
+    const tasks = taskRows
+      .filter((task) => task.title.trim())
+      .map((task) => ({ ...task, title: task.title.trim() }));
+    if (tasks.length === 0) {
+      setError("Add at least one planned task.");
+      return;
+    }
     try {
       await createWorkplan.mutateAsync({
         employee_id: Number(employeeId.replace(/\D/g, "")),
@@ -201,9 +210,115 @@ export function WorkplansPage() {
               <Label htmlFor="plan-title">Workplan title</Label>
               <Input id="plan-title" name="title" required minLength={3} maxLength={160} />
             </div>
-            <div className="space-y-1.5 sm:col-span-2">
-              <Label htmlFor="plan-tasks">Planned tasks (one per line)</Label>
-              <Textarea id="plan-tasks" name="tasks" required minLength={3} />
+            <div className="space-y-3 sm:col-span-2">
+              <div className="flex items-center justify-between">
+                <Label>Structured tasks</Label>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() =>
+                    setTaskRows((rows) => [
+                      ...rows,
+                      { title: "", owner_role: "employee", status: "Not Started" },
+                    ])
+                  }
+                >
+                  Add task
+                </Button>
+              </div>
+              {taskRows.map((task, index) => (
+                <div key={index} className="grid gap-2 rounded-md border p-3 sm:grid-cols-3">
+                  <Input
+                    value={task.title}
+                    onChange={(event) =>
+                      setTaskRows((rows) =>
+                        rows.map((row, rowIndex) =>
+                          rowIndex === index ? { ...row, title: event.target.value } : row,
+                        ),
+                      )
+                    }
+                    placeholder="Task title"
+                    required
+                  />
+                  <select
+                    value={task.owner_role}
+                    onChange={(event) =>
+                      setTaskRows((rows) =>
+                        rows.map((row, rowIndex) =>
+                          rowIndex === index
+                            ? { ...row, owner_role: event.target.value as WorkplanTask["owner_role"] }
+                            : row,
+                        ),
+                      )
+                    }
+                    className="border-input bg-background h-9 rounded-md border px-2 text-sm"
+                  >
+                    <option value="employee">Employee</option>
+                    <option value="supervisor">Supervisor</option>
+                    <option value="hr">HR</option>
+                  </select>
+                  <select
+                    value={task.status}
+                    onChange={(event) =>
+                      setTaskRows((rows) =>
+                        rows.map((row, rowIndex) =>
+                          rowIndex === index
+                            ? { ...row, status: event.target.value as WorkplanTask["status"] }
+                            : row,
+                        ),
+                      )
+                    }
+                    className="border-input bg-background h-9 rounded-md border px-2 text-sm"
+                  >
+                    <option>Not Started</option>
+                    <option>In Progress</option>
+                    <option>Complete</option>
+                    <option>Blocked</option>
+                  </select>
+                  <Input
+                    type="date"
+                    value={task.start_date ?? ""}
+                    onChange={(event) =>
+                      setTaskRows((rows) =>
+                        rows.map((row, rowIndex) =>
+                          rowIndex === index ? { ...row, start_date: event.target.value } : row,
+                        ),
+                      )
+                    }
+                  />
+                  <Input
+                    type="date"
+                    value={task.due_date ?? ""}
+                    onChange={(event) =>
+                      setTaskRows((rows) =>
+                        rows.map((row, rowIndex) =>
+                          rowIndex === index ? { ...row, due_date: event.target.value } : row,
+                        ),
+                      )
+                    }
+                  />
+                  <Input
+                    value={task.kpi ?? ""}
+                    onChange={(event) =>
+                      setTaskRows((rows) =>
+                        rows.map((row, rowIndex) =>
+                          rowIndex === index ? { ...row, kpi: event.target.value } : row,
+                        ),
+                      )
+                    }
+                    placeholder="KPI"
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setTaskRows((rows) => rows.filter((_, rowIndex) => rowIndex !== index))}
+                  >
+                    Delete
+                  </Button>
+                </div>
+              ))}
             </div>
             {error || createWorkplan.error ? (
               <p className="text-destructive text-sm sm:col-span-2" role="alert">

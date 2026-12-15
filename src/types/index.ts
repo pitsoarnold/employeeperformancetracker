@@ -25,11 +25,29 @@ export interface RegisterInput {
   job_title: string;
 }
 
+export type WorkplanTaskStatus =
+  | "Not Started"
+  | "In Progress"
+  | "Complete"
+  | "Blocked";
+
+export interface WorkplanTask {
+  title: string;
+  owner_role: "employee" | "supervisor" | "hr";
+  start_date?: string | null;
+  due_date?: string | null;
+  status: WorkplanTaskStatus;
+  kpi?: string | null;
+  action?: string | null;
+  challenge?: string | null;
+  resolution?: string | null;
+}
+
 export interface WorkplanInput {
   employee_id: number;
   title: string;
   period: string;
-  tasks: string[];
+  tasks: WorkplanTask[];
 }
 
 export interface ReportInput {
@@ -53,7 +71,7 @@ export interface Workplan {
   employee_name: string;
   title: string;
   period: string;
-  tasks: string[];
+  tasks: WorkplanTask[];
   created_at: string;
   report: Report | null;
 }

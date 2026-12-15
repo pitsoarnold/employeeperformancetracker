@@ -22,15 +22,32 @@ def report_payload(report: models.Report, task_count: int) -> dict:
 
 
 def workplan_payload(workplan: models.Workplan) -> dict:
+    normalized_tasks = []
+    for task in workplan.tasks or []:
+        if isinstance(task, str):
+            normalized_tasks.append({
+                "title": task,
+                "owner_role": "employee",
+                "start_date": None,
+                "due_date": None,
+                "status": "Not Started",
+                "kpi": None,
+                "action": None,
+                "challenge": None,
+                "resolution": None,
+            })
+        elif isinstance(task, dict):
+            normalized_tasks.append(task)
+    report_task_count = len(normalized_tasks)
     return {
         "id": workplan.id,
         "employee_id": workplan.employee_id,
         "employee_name": workplan.employee.name,
         "title": workplan.title,
         "period": workplan.period,
-        "tasks": workplan.tasks,
+        "tasks": normalized_tasks,
         "created_at": workplan.created_at,
-        "report": report_payload(workplan.report, len(workplan.tasks)) if workplan.report else None,
+        "report": report_payload(workplan.report, report_task_count) if workplan.report else None,
     }
 
 
@@ -74,7 +91,21 @@ def create_workplan(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Employee not found")
     verify_employee_scope(employee, current_user)
 
-    tasks = [task.strip() for task in form_data.tasks if task.strip()]
+    normalized = []
+    for task in form_data.tasks:
+        if isinstance(task, str):
+            title = task.strip()
+            if title:
+                normalized.append({
+                    "title": title,
+                    "owner_role": "employee",
+                    "status": "Not Started",
+                })
+        else:
+            title = task.title.strip()
+            if title:
+                normalized.append(task.model_dump())
+    tasks = [task["title"] for task in normalized]
     if not tasks:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="A workplan must include at least one task")
     if len(set(tasks)) != len(tasks):
@@ -84,7 +115,7 @@ def create_workplan(
         employee_id=employee.id,
         title=form_data.title.strip(),
         period=form_data.period.strip(),
-        tasks=tasks,
+        tasks=normalized,
     )
     db.add(workplan)
     db.commit()
@@ -105,13 +136,15 @@ def submit_report(
     if not workplan:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Workplan not found")
     verify_employee_scope(workplan.employee, current_user)
-    if workplan.report:
-        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="A report has already been submitted for this workplan")
-
-    planned_tasks = set(workplan.tasks)
+    planned_tasks = set(
+        task if isinstance(task, str) else task.get("title")
+        for task in workplan.tasks
+    )
     completed_tasks = [task.strip() for task in form_data.completed_tasks]
     if len(completed_tasks) != len(set(completed_tasks)) or not set(completed_tasks).issubset(planned_tasks):
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Completed tasks must be unique tasks from the workplan")
+    if workplan.report:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="A report has already been submitted for this workplan")
 
     report = models.Report(
         workplan_id=workplan.id,

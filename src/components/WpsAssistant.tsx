@@ -25,7 +25,9 @@ function makeAnswer(
     if (!plan?.report) {
       return "I couldn't find a submitted report for that employee yet. Once the employee submits their report, I can summarize the completed work and completion percentage.";
     }
-    const remaining = plan.tasks.filter((task) => !plan.report?.completed_tasks.includes(task));
+    const remaining = plan.tasks
+      .filter((task) => !plan.report?.completed_tasks.includes(task.title))
+      .map((task) => task.title);
     return `${plan.employee_name} completed ${plan.report.completed_tasks.length} of ${plan.tasks.length} planned tasks (${plan.report.self_reported_percentage.toFixed(0)}%). ${plan.report.summary}${remaining.length ? ` Remaining tasks: ${remaining.join("; ")}.` : " All planned tasks are complete."}`;
   }
 
