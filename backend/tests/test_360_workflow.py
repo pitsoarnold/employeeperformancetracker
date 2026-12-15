@@ -36,6 +36,12 @@ def db():
 def _make_user(db, email, role):
     user = db.query(models.AdminUser).filter_by(email=email).first()
     if user:
+        user.is_approved = True
+        user.is_active = True
+        user.role = role
+        user.hashed_password = get_password_hash("password123")
+        db.commit()
+        db.refresh(user)
         return user
     user = models.AdminUser(
         email=email,
