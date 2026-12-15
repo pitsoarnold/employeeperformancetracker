@@ -153,6 +153,7 @@ async function startFrontendServer() {
 
 function createWindow() {
   const win = new BrowserWindow({
+    icon: path.join(__dirname, '..', 'build', 'icon.ico'),
     width: 1360,
     height: 900,
     minWidth: 960,
