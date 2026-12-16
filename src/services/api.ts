@@ -24,6 +24,9 @@ import type {
   WorkplanInput,
   PayrollRun,
   Payslip,
+  SyncStatus,
+  SyncLog,
+  SyncSummary,
 } from "@/types";
 import * as mock from "./mock";
 
@@ -271,6 +274,9 @@ export const api = {
     link.remove();
     URL.revokeObjectURL(url);
   },
+  getSyncStatus: () => request<SyncStatus>("/sync/status"),
+  runSyncNow: () => request<SyncSummary>("/sync/now", { method: "POST" }),
+  listSyncLogs: () => request<SyncLog[]>("/sync/logs"),
 };
 
 export const queryKeys = {
@@ -290,4 +296,6 @@ export const queryKeys = {
   payrollRuns: ["payroll", "runs"] as const,
   payrollRun: (id: number) => ["payroll", "runs", id] as const,
   myPayslips: ["payroll", "my-payslips"] as const,
+  syncStatus: ["sync", "status"] as const,
+  syncLogs: ["sync", "logs"] as const,
 };

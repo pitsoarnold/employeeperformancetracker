@@ -7,6 +7,7 @@ import {
   Users,
   X,
   Wallet,
+  Cloud,
 } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
@@ -47,6 +48,7 @@ export function Sidebar({ open, onClose, onLogout }: SidebarProps) {
     ...(role === "admin" || role === "hr"
       ? [{ to: "/payroll", label: "Payroll", icon: Wallet }]
       : []),
+    ...(role === "admin" ? [{ to: "/sync", label: "Cloud Sync", icon: Cloud }] : []),
     ...(role === "admin" ? [{ to: "/settings", label: "Settings", icon: Settings }] : []),
   ];
   return (

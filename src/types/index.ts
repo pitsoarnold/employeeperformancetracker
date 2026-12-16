@@ -282,6 +282,32 @@ export interface PayrollSummary {
   net_pay: number;
 }
 
+export interface SyncStatus {
+  deployment_mode: "local" | "lan" | "cloud";
+  server_url: string | null;
+  last_sync_at: string | null;
+  pending_count: number;
+  connection: "local" | "demo";
+}
+
+export interface SyncLog {
+  id: number;
+  at: string;
+  direction: "push" | "pull" | "both";
+  records_pushed: number;
+  records_pulled: number;
+  conflicts: number;
+  status: "ok" | "error";
+  message: string | null;
+}
+
+export interface SyncSummary {
+  status: "ok" | "disabled";
+  pushed: number;
+  pulled: number;
+  conflicts: number;
+}
+
 export interface EvaluationInput {
   employee_id: string;
   evaluation_date: string;
