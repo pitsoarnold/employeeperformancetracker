@@ -123,7 +123,7 @@ class DimensionScore(Base):
     id = Column(Integer, primary_key=True, index=True)
     evaluation_id = Column(Integer, ForeignKey("evaluations.id"), nullable=False)
     dimension_name = Column(String, nullable=False)
-    score = Column(Integer, nullable=False)  # 1-5
+    score = Column(Float, nullable=False)  # 1.0-5.0
     comment = Column(Text, nullable=True)
     weight = Column(Float, default=1.0, nullable=False)
 

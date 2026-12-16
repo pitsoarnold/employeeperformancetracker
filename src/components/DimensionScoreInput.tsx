@@ -37,7 +37,7 @@ export function DimensionScoreInput({
       <fieldset>
         <legend className="sr-only">Score for {dimension.name}</legend>
         <div className="grid gap-2 sm:grid-cols-5">
-          {[1, 2, 3, 4, 5].map((value) => (
+          {[1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5].map((value) => (
             <label
               key={value}
               className={cn(

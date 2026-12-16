@@ -82,7 +82,7 @@ class EmployeeOut(EmployeeBase):
 # ---------- Evaluation ----------
 class DimensionScoreCreate(BaseModel):
     dimension_name: str
-    score: int = Field(..., ge=1, le=5)
+    score: float = Field(..., ge=1.0, le=5.0)
     comment: Optional[str] = None
     weight: float = 1.0
 
@@ -100,7 +100,7 @@ class EvaluationStageSubmit(BaseModel):
 class DimensionScoreOut(BaseModel):
     id: int
     dimension_name: str
-    score: int
+    score: float
     comment: Optional[str]
     weight: float
 

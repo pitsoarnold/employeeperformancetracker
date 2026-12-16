@@ -137,7 +137,7 @@ export function StageSubmissionModal({ open, onOpenChange, evaluation, stage }: 
                 type="range"
                 min={1}
                 max={5}
-                step={1}
+                step={0.5}
                 value={dim.score}
                 onChange={(e) => updateDimension(index, { score: Number(e.target.value) })}
                 className="accent-primary mt-2 w-full"

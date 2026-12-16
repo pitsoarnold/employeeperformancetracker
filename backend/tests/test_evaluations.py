@@ -10,6 +10,32 @@ def test_calculate_overall():
     assert overall == 4.0
     assert percentage == 80.0
 
+def test_create_evaluation_accepts_half_point_score(client, auth_headers):
+    employee = client.post(
+        "/api/employees",
+        headers=auth_headers,
+        json={
+            "name": "Half Point",
+            "email": "half.point@example.com",
+            "department": "IT",
+            "job_title": "Analyst",
+        },
+    ).json()
+    response = client.post(
+        "/api/evaluations",
+        headers=auth_headers,
+        json={
+            "employee_id": employee["id"],
+            "evaluation_date": "2026-12-16",
+            "dimensions": [
+                {"dimension_name": "Outcomes & Impact", "score": 4.5},
+                {"dimension_name": "Communication & Responsiveness", "score": 3.5},
+            ],
+        },
+    )
+    assert response.status_code == 201
+    assert response.json()["overall_percentage"] == 80.0
+
 def test_create_evaluation(client, auth_headers):
     # Create employee
     employee_data = {

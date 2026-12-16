@@ -16,6 +16,10 @@ def test_seed_script_populates_eleven_client_records(db_session):
     }
     assert "mathabiso.rapholo@wps.com" in seed_employee_emails
     assert "tlhao.ntsoane@wps.com" in seed_employee_emails
+    assert "tebello.moeketsi@wps.com" in seed_employee_emails
+    assert "mabafokeng.motaung@wps.com" in seed_employee_emails
+    assert "makhakhe.keizer@wps.com" not in seed_employee_emails
+    assert "mabafokeng@wps.com" not in seed_employee_emails
 
     employees = db_session.query(models.Employee).all()
     employee_users = db_session.query(models.AdminUser).filter(models.AdminUser.role == "employee").all()
@@ -44,7 +48,19 @@ def test_seed_script_populates_eleven_client_records(db_session):
     assert db_session.query(models.Workplan).count() >= 2
 
     for evaluation in db_session.query(models.Evaluation).all():
+        assert evaluation.status == "Completed"
+        assert len(evaluation.employee_self_rating) == 10
+        assert len(evaluation.supervisor_rating) == 10
+        assert len(evaluation.hr_final_rating) == 10
+        assert db_session.query(models.Feedback).filter(models.Feedback.evaluation_id == evaluation.id).count() == 3
         dimensions = evaluation.dimensions
         assert len(dimensions) == 10
-        assert dimensions[5].dimension_name == "Learning, Growth, Application & Feedback"
-        assert dimensions[9].dimension_name == "Innovation & Resourcefulness"
+        assert dimensions[5].dimension_name == "Learning, Growth, Application and Feedback"
+        assert dimensions[9].dimension_name == "Creativity and Innovation"
+
+    rapholo = db_session.query(models.Employee).filter(models.Employee.email == "mathabiso.rapholo@wps.com").first()
+    motaung = db_session.query(models.Employee).filter(models.Employee.email == "mabafokeng.motaung@wps.com").first()
+    rapholo_eval = db_session.query(models.Evaluation).filter(models.Evaluation.employee_id == rapholo.id).first()
+    motaung_eval = db_session.query(models.Evaluation).filter(models.Evaluation.employee_id == motaung.id).first()
+    assert round(rapholo_eval.overall_percentage, 1) == 88.0
+    assert round(motaung_eval.overall_percentage, 1) == 50.0

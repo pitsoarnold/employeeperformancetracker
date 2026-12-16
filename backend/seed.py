@@ -12,17 +12,50 @@ from app.security import get_password_hash
 
 
 CLIENT_EMPLOYEES = [
-    {"name": "Mrs. Mathabiso Rapholo",     "scores": [4, 4, 4, 4, 4, 4, 4, 3, 3]},
-    {"name": "Mrs. Manako Monare",         "scores": [4, 4, 4, 4, 5, 4, 4, 3, 3]},
-    {"name": "Ms. Mats'eliso Mosoloane",   "scores": [4, 3, 3, 3, 4, 3, 3, 3, 3]},
-    {"name": "Mr. Tebello Moeketsi",        "scores": [4, 3, 3, 3, 4, 2, 4, 3, 3]},
-    {"name": "Mr.Ts'epo Mojela",           "scores": [4, 4, 5, 4, 4, 3, 4, 3, 4]},
-    {"name": "Mrs. Manthateng 'Mako",      "scores": [5, 4, 5, 4, 5, 4, 4, 5, 5]},
-    {"name": "Ms. Pulane Seetane",         "scores": [4, 3, 4, 3, 4, 3, 3, 4, 4]},
-    {"name": "Ms. Moleboheng Moorosi",     "scores": [3, 2, 4, 4, 2, 3, 2, 3, 3]},
-    {"name": "Mr. Mahlomola Matete",       "scores": [4, 3, 4, 3, 3, 3, 3, 3, 4]},
-    {"name": "Ms. Mabafokeng",             "scores": [3, 4, 3, 3, 3, 3, 3, 3, 4]},
-    {"name": "Mr. Tlhao Nts'oane",         "scores": [3, 4, 4, 3, 3, 3, 3, 4, 3]},
+    {"name": "Mrs. Mathabiso Rapholo", "email": "mathabiso.rapholo@wps.com",
+     "self_scores": [5,5,5,4.5,5,4.5,4,4,4,4],
+     "supervisor_scores": [5,4,5,5,4,4,3.5,4,4,4],
+     "hr_scores": [5,5,5,4.5,4,4.5,4,4,4,4]},
+    {"name": "Mrs. Manako Monare", "email": "manako.monare@wps.com",
+     "self_scores": [4,2,4,5,4,4,4,3,3,2],
+     "supervisor_scores": [4,4,5,5,3.5,4,3.5,4,4,4],
+     "hr_scores": [5,5,5,4.5,3.5,4.5,4,4,4,4]},
+    {"name": "Ms. Mats'eliso Mosoloane", "email": "matseliso.mosoloane@wps.com",
+     "self_scores": [3,4,3,4,4,4,2,3,5,3],
+     "supervisor_scores": [4,3.5,4.5,4.5,4.5,4,3.5,4,4,3],
+     "hr_scores": [4,3,4,3,4,3,3,3,3,3]},
+    {"name": "Mr. Tebello Moeketsi", "email": "tebello.moeketsi@wps.com",
+     "self_scores": [3,4,5,3,4,3.5,4,4,4,4],
+     "supervisor_scores": [3.5,4,4,3,3,2,4,3.5,3,3.5],
+     "hr_scores": [3,4,3,2.5,3,2.5,4,3,3,3]},
+    {"name": "Mr.Ts'epo Mojela", "email": "tsepo.mojela@wps.com",
+     "self_scores": [5,4,4,4,4,3,5,4,4,5],
+     "supervisor_scores": [3,4,4,3,4,2,4,4,4,2],
+     "hr_scores": [3,4,4,3,4,2,4,4,4,2]},
+    {"name": "Mrs. Manthateng 'Mako", "email": "manthateng.mako@wps.com",
+     "self_scores": [4,3,5,4,4,4,3.5,3.5,4,3.5],
+     "supervisor_scores": [4,3.5,4.5,4,4,4,4,4,4,4],
+     "hr_scores": [4,3.5,4.5,4,4,4,4,4,4,4]},
+    {"name": "Ms. Pulane Seetane", "email": "pulane.seetane@wps.com",
+     "self_scores": [4,4,4,4,4,4,4,4,4,4],
+     "supervisor_scores": [4,4,4,3,4,3,4,4,3,4],
+     "hr_scores": [4,4,4,3,4,2.5,3.5,3,3.5,2]},
+    {"name": "Ms. Moleboheng Moorosi", "email": "moleboheng.moorosi@wps.com",
+     "self_scores": [4,4,5,4,3,4,3,3,4,3],
+     "supervisor_scores": [4,3,4,3,3,4,3,3,4,4],
+     "hr_scores": [3,4,4,3,3,4,3,2,3,2]},
+    {"name": "Mr. Mahlomola Matete", "email": "mahlomola.matete@wps.com",
+     "self_scores": [5,4,4,5,5,4,5,4,5,4],
+     "supervisor_scores": [5,4,4,5,5,5,5,4,4,5],
+     "hr_scores": [5,4,4,5,4,4,3,3,4,5]},
+    {"name": "Ms. Mabafokeng Motaung", "email": "mabafokeng.motaung@wps.com",
+     "self_scores": [3,5,5,4,5,2,1,4,2,1],
+     "supervisor_scores": [3,3,4,3,3,3,3,3,3,3],
+     "hr_scores": [3,3,2,2,2,3,2,2,4,2]},
+    {"name": "Mr. Tlhao Nts'oane", "email": "tlhao.ntsoane@wps.com",
+     "self_scores": [3,4,5,3,4,5,3,3,3.5,2],
+     "supervisor_scores": [4,3,4,2,3.5,4,3,3,3,2],
+     "hr_scores": [3,3,4,2,3,4,2,2,3,2]},
 ]
 
 DIMENSIONS = [
@@ -31,11 +64,11 @@ DIMENSIONS = [
     "Collaboration & Team Engagement",
     "Use of Digital Tools",
     "Autonomy & Self-Management",
-    "Learning, Growth, Application & Feedback",
+    "Learning, Growth, Application and Feedback",
     "Problem solving skills",
     "Decision making skills",
     "Adaptability to change",
-    "Innovation & Resourcefulness",
+    "Creativity and Innovation",
 ]
 
 SEED_PASSWORD = "password"
@@ -69,6 +102,7 @@ def seed_demo_data(db: Session) -> dict:
         user.hashed_password = get_password_hash(SEED_PASSWORD)
     db.flush()
     supervisor = db.query(models.AdminUser).filter(models.AdminUser.email == "supervisor@wps.com").first()
+    hr_user = db.query(models.AdminUser).filter(models.AdminUser.email == "hr@wps.com").first()
 
     old_samples = db.query(models.Employee).filter(models.Employee.email.like("%@example.com")).all()
     for emp in old_samples:
@@ -87,8 +121,21 @@ def seed_demo_data(db: Session) -> dict:
         db.delete(employee)
     db.flush()
 
+    for email in ["makhakhe.keizer@wps.com", "mabafokeng@wps.com"]:
+        old_user = db.query(models.AdminUser).filter(models.AdminUser.email == email).first()
+        if old_user:
+            feedback_count = db.query(models.Feedback).filter(models.Feedback.reviewer_id == old_user.id).count() if hasattr(models, "Feedback") else 0
+            if feedback_count:
+                old_user.is_active = False
+            else:
+                db.delete(old_user)
+        old_employee = db.query(models.Employee).filter(models.Employee.email == email).first()
+        if old_employee:
+            db.delete(old_employee)
+    db.flush()
+
     for index, sample in enumerate(CLIENT_EMPLOYEES, start=1):
-        email = f"{email_slug(sample['name'])}@wps.com"
+        email = sample.get("email") or f"{email_slug(sample['name'])}@wps.com"
         employee = db.query(models.Employee).filter(models.Employee.email == email).first()
         if not employee:
             employee = models.Employee(
@@ -113,10 +160,6 @@ def seed_demo_data(db: Session) -> dict:
         employee_account.hashed_password = get_password_hash(SEED_PASSWORD)
         db.flush()
 
-        scores = list(sample["scores"])
-        innovation_score = max(1, min(5, round(sum(scores) / len(scores))))
-        scores.append(innovation_score)
-
         old_seed_evaluations = (
             db.query(models.Evaluation)
             .filter(
@@ -133,17 +176,46 @@ def seed_demo_data(db: Session) -> dict:
         evaluation = schemas.EvaluationCreate(
             employee_id=employee.id,
             evaluation_date=date.today(),
-            overall_comment="Imported from WPS Master Sheet (3-month review).",
+            overall_comment="Imported from WPS Master Sheet V1 (3-month review).",
             supervisor_id=supervisor.id,
             dimensions=[
                 schemas.DimensionScoreCreate(
                     dimension_name=DIMENSIONS[i],
-                    score=scores[i],
+                    score=sample["hr_scores"][i],
                 )
                 for i in range(len(DIMENSIONS))
             ],
         )
-        crud.create_evaluation(db, evaluation, created_by="WPS client seed")
+        db_evaluation = crud.create_evaluation(db, evaluation, created_by="WPS client seed")
+        db_evaluation.status = models.EvaluationStatus.COMPLETED.value
+        db_evaluation.supervisor_id = supervisor.id
+        db_evaluation.employee_self_rating = [
+            {"dimension_name": DIMENSIONS[i], "score": sample["self_scores"][i], "weight": 1.0}
+            for i in range(len(DIMENSIONS))
+        ]
+        db_evaluation.supervisor_rating = [
+            {"dimension_name": DIMENSIONS[i], "score": sample["supervisor_scores"][i], "weight": 1.0}
+            for i in range(len(DIMENSIONS))
+        ]
+        db_evaluation.hr_final_rating = [
+            {"dimension_name": DIMENSIONS[i], "score": sample["hr_scores"][i], "weight": 1.0}
+            for i in range(len(DIMENSIONS))
+        ]
+        db_evaluation.overall_comment = "Imported from WPS Master Sheet V1 (3-month review)."
+
+        feedback_rows = [
+            ("Self", employee_account, db_evaluation.employee_self_rating, "Self assessment imported from WPS Master Sheet."),
+            ("Supervisor", supervisor, db_evaluation.supervisor_rating, "Supervisor assessment imported from WPS Master Sheet."),
+            ("HR", hr_user, db_evaluation.hr_final_rating, "HR final assessment imported from WPS Master Sheet."),
+        ]
+        for relationship, reviewer, ratings, comment in feedback_rows:
+            db.add(models.Feedback(
+                evaluation_id=db_evaluation.id,
+                reviewer_id=reviewer.id,
+                reviewer_relationship=relationship,
+                ratings=ratings,
+                comment=comment,
+            ))
         seeded["evaluations"] += 1
         seeded["dimensions"] += len(DIMENSIONS)
 

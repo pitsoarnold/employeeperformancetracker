@@ -26,7 +26,7 @@ export function ScoreBadge({ score, suffix, className }: ScoreBadgeProps) {
         className,
       )}
     >
-      {score.toFixed(1)}
+      {Number.isInteger(score) ? String(score) : score.toFixed(1).replace(/0$/, "")}
       {suffix}
     </span>
   );
