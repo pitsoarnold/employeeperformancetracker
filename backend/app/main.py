@@ -101,7 +101,7 @@ app = FastAPI(title="Employee Performance Tracker API")
 # CORS configuration
 origins = [
     "http://localhost:5173",
-    "http://127.0.0.1:4173",
+    "http://127.0.0.1:4181",
     "http://localhost:8080",
     "https://wps-employeeperformancetracker.netlify.app",
 ]
@@ -114,7 +114,7 @@ origins.extend(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
-    allow_origin_regex=r"https://[a-zA-Z0-9-]+\.(netlify|lovable)\.app|http://127\.0\.0\.1:\d+",
+    allow_origin_regex=r"^(?:https://[a-zA-Z0-9-]+\.(?:netlify|lovable)\.app|http://(?:127\.0\.0\.1|localhost):\d+)$",
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],

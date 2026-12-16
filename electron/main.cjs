@@ -6,8 +6,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 
-const BACKEND_PORT = 8000;
-const FRONTEND_PORT = 4173;
+const BACKEND_PORT = 8101;
+const FRONTEND_PORT = 4181;
 let backendProcess;
 let frontendServer;
 let backendLog;
@@ -51,7 +51,7 @@ async function startBackend() {
   backendProcess = spawn(executable, [], {
     cwd: dataDirectory,
     windowsHide: true,
-    env: { ...process.env, WPS_DATA_DIR: dataDirectory },
+    env: { ...process.env, PORT: String(BACKEND_PORT), WPS_DATA_DIR: dataDirectory },
   });
   backendProcess.stdout.pipe(backendLog);
   backendProcess.stderr.pipe(backendLog);

@@ -26,7 +26,7 @@ The WPS Workplace Solutions Employee Performance Tracker is an offline-capable w
 2. Configure the repository-root `.env` for the deployment you want. Common settings include:
 
    ```dotenv
-   VITE_API_BASE_URL=http://127.0.0.1:8000/api
+   VITE_API_BASE_URL=http://127.0.0.1:8101/api
    VITE_USE_MOCK=false
    WPS_SECRET_KEY=<a-long-random-secret>
    WPS_CORS_ORIGINS=http://localhost:5173
@@ -45,7 +45,7 @@ The WPS Workplace Solutions Employee Performance Tracker is an offline-capable w
    npm run dev
    ```
 
-   The API listens on `127.0.0.1:8000`; Vite uses its configured development port.
+   The API listens on `127.0.0.1:8101`; Vite uses its configured development port.
 
 On a new local database the bootstrap administrator is `admin@wps.com` with password `password`. Change that password immediately. For production, configure a secure administrator credential before exposing the service.
 
@@ -60,6 +60,7 @@ On a new local database the bootstrap administrator is `admin@wps.com` with pass
   `Performance Index = (self-reported completion % + supervisor evaluation %) / 2`
 
   For example, 80% self-reported completion and a 65% supervisor score produce 72.5%.
+
 - The WPS AI Assistant is a local rule-based coach. It does not send employee data to an external AI service.
 
 ## Seed sample data
@@ -84,7 +85,7 @@ Run from the repository root:
 
 The script installs locked frontend and backend dependencies, creates `backend\dist\wps-backend.exe`, builds the frontend with the local API URL from `.env.desktop`, and packages the NSIS installer. The installer is written to `release\`.
 
-The desktop application serves its bundled frontend at `http://127.0.0.1:4173` and starts its bundled API at `http://127.0.0.1:8000`. Both ports must be available. The stable frontend origin keeps localStorage report drafts available across restarts. SQLite data, the generated JWT secret, and backend logs are stored in Electron's user-data directory; the app does not use the hosted API or require internet access for its core workflows.
+The desktop application serves its bundled frontend at `http://127.0.0.1:4181` and starts its bundled API at `http://127.0.0.1:8101`. Both ports must be available. The stable frontend origin keeps localStorage report drafts available across restarts. SQLite data, the generated JWT secret, and backend logs are stored in Electron's user-data directory; the app does not use the hosted API or require internet access for its core workflows.
 
 ## Verification
 

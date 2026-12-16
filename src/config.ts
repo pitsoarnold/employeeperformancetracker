@@ -1,8 +1,8 @@
 export const API_BASE_URL =
-  (import.meta.env["VITE_API_BASE_URL"] as string | undefined) ?? "http://localhost:8000/api";
+  (import.meta.env["VITE_API_BASE_URL"] as string | undefined) ?? "http://localhost:8101/api";
 
 // Mock mode is on by default so the UI works without the REST backend running.
-// Set VITE_USE_MOCK=false once http://localhost:8000/api is available.
+// Set VITE_USE_MOCK=false once http://localhost:8101/api is available.
 export const USE_MOCK = import.meta.env["VITE_USE_MOCK"] !== "false";
 
 export const TOKEN_KEY = "wps_token";

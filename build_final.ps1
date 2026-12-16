@@ -4,7 +4,7 @@ $projectRoot = $PSScriptRoot
 $backendDirectory = Join-Path $projectRoot 'backend'
 $python = Join-Path $backendDirectory 'venv312\Scripts\python.exe'
 $backendExecutable = Join-Path $backendDirectory 'dist\wps-backend.exe'
-$backendPort = 8000
+$backendPort = 8101
 $previousNodeOptions = $env:NODE_OPTIONS
 $env:NODE_OPTIONS = if ($env:NODE_OPTIONS) {
     "$($env:NODE_OPTIONS) --max-old-space-size=4096"
@@ -85,9 +85,11 @@ function Invoke-BackendSmokeTest {
     New-Item -ItemType Directory -Path $smokeDataDirectory | Out-Null
 
     $previousDataDirectory = $env:WPS_DATA_DIR
+    $previousPort = $env:PORT
     $backendProcess = $null
     try {
         $env:WPS_DATA_DIR = $smokeDataDirectory
+        $env:PORT = [string]$backendPort
         $backendProcess = Start-Process -FilePath $backendExecutable `
             -WorkingDirectory $smokeDataDirectory `
             -PassThru `
@@ -130,6 +132,7 @@ function Invoke-BackendSmokeTest {
             }
         }
         $env:WPS_DATA_DIR = $previousDataDirectory
+        $env:PORT = $previousPort
         Remove-Item -LiteralPath $smokeDataDirectory -Recurse -Force -ErrorAction SilentlyContinue
     }
 }

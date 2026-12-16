@@ -2,7 +2,7 @@
   "name": "tanstack_start_ts",
   "version": "1.0.0",
   "description": "WPS Employee Performance Tracker Desktop Application",
-  "author": "Pitso Arnold <pitsoarnold@gmail.com>",
+  "author": "Trident Cloud Services",
   "main": "electron/main.cjs",
   "private": true,
   "sideEffects": false,
@@ -20,6 +20,7 @@
   "build": {
     "appId": "com.wps.performancetracker",
     "productName": "WPS Employee Performance Tracker",
+    "copyright": "Copyright © 2026 Trident Cloud Services",
     "icon": "build/icon.ico",
     "directories": {
       "output": "release"
