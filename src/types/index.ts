@@ -308,6 +308,18 @@ export interface SyncSummary {
   conflicts: number;
 }
 
+export interface AssistantReply {
+  intent: string;
+  answer: string;
+  suggestions: string[];
+  data_points?: Record<string, unknown>;
+}
+
+export interface AssistantSuggestions {
+  prompts: string[];
+  proactive: string[];
+}
+
 export interface EvaluationInput {
   employee_id: string;
   evaluation_date: string;

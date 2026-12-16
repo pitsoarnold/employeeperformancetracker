@@ -27,6 +27,8 @@ import type {
   SyncStatus,
   SyncLog,
   SyncSummary,
+  AssistantReply,
+  AssistantSuggestions,
 } from "@/types";
 import * as mock from "./mock";
 
@@ -277,6 +279,9 @@ export const api = {
   getSyncStatus: () => request<SyncStatus>("/sync/status"),
   runSyncNow: () => request<SyncSummary>("/sync/now", { method: "POST" }),
   listSyncLogs: () => request<SyncLog[]>("/sync/logs"),
+  askAssistant: (message: string, history?: { role: "user" | "assistant"; content: string }[]) =>
+    request<AssistantReply>("/assistant/chat", { method: "POST", body: { message, history } }),
+  getAssistantSuggestions: () => request<AssistantSuggestions>("/assistant/suggestions"),
 };
 
 export const queryKeys = {
@@ -298,4 +303,5 @@ export const queryKeys = {
   myPayslips: ["payroll", "my-payslips"] as const,
   syncStatus: ["sync", "status"] as const,
   syncLogs: ["sync", "logs"] as const,
+  assistantSuggestions: ["assistant", "suggestions"] as const,
 };
