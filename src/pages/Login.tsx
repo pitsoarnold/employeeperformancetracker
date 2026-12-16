@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Link } from "@tanstack/react-router";
 import { AlertCircle, Loader2 } from "lucide-react";
@@ -46,7 +46,7 @@ export function LoginPage() {
       <Card className="w-full max-w-[400px] p-8">
         <div className="text-center">
           <img
-            src="/WPS%20LOGO.png"
+            src="/wps-logo.png"
             alt="Workplace Solutions"
             className="mx-auto h-16 w-auto max-w-56 object-contain"
           />

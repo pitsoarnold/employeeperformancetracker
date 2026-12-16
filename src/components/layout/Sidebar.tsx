@@ -69,7 +69,7 @@ export function Sidebar({ open, onClose, onLogout }: SidebarProps) {
         <div className="flex h-14 items-center justify-between px-4">
           <Link to="/dashboard" className="flex items-center gap-3" onClick={onClose}>
             <img
-              src="/WPS%20LOGO.png"
+              src="/wps-logo.png"
               alt="Workplace Solutions"
               className="h-9 w-auto max-w-36 object-contain"
             />

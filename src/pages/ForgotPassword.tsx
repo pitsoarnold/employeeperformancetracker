@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { AlertCircle, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -31,7 +31,7 @@ export function ForgotPasswordPage() {
     <main className="from-primary/10 via-background to-background flex min-h-screen items-center justify-center bg-gradient-to-b px-4">
       <Card className="w-full max-w-md p-8">
         <img
-          src="/WPS%20LOGO.png"
+          src="/wps-logo.png"
           alt="Workplace Solutions"
           className="mx-auto mb-5 h-14 w-auto max-w-48 object-contain"
         />
