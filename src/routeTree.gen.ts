@@ -15,6 +15,7 @@ import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as RegisterRouteImport } from './routes/register'
 import { Route as ShellDashboardRouteImport } from './routes/_shell.dashboard'
+import { Route as ShellPayrollRouteImport } from './routes/_shell.payroll'
 import { Route as ShellSettingsRouteImport } from './routes/_shell.settings'
 import { Route as ShellWorkplansRouteImport } from './routes/_shell.workplans'
 import { Route as ShellEmployeesIndexRouteImport } from './routes/_shell.employees.index'
@@ -52,6 +53,11 @@ const RegisterRoute = RegisterRouteImport.update({
 const ShellDashboardRoute = ShellDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => ShellRoute,
+} as any)
+const ShellPayrollRoute = ShellPayrollRouteImport.update({
+  id: '/payroll',
+  path: '/payroll',
   getParentRoute: () => ShellRoute,
 } as any)
 const ShellSettingsRoute = ShellSettingsRouteImport.update({
@@ -108,6 +114,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/dashboard': typeof ShellDashboardRoute
+  '/payroll': typeof ShellPayrollRoute
   '/settings': typeof ShellSettingsRoute
   '/workplans': typeof ShellWorkplansRoute
   '/employees/new': typeof ShellEmployeesNewRoute
@@ -124,6 +131,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/dashboard': typeof ShellDashboardRoute
+  '/payroll': typeof ShellPayrollRoute
   '/settings': typeof ShellSettingsRoute
   '/workplans': typeof ShellWorkplansRoute
   '/employees/new': typeof ShellEmployeesNewRoute
@@ -142,6 +150,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/register': typeof RegisterRoute
   '/_shell/dashboard': typeof ShellDashboardRoute
+  '/_shell/payroll': typeof ShellPayrollRoute
   '/_shell/settings': typeof ShellSettingsRoute
   '/_shell/workplans': typeof ShellWorkplansRoute
   '/_shell/employees/new': typeof ShellEmployeesNewRoute
@@ -160,6 +169,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/dashboard'
+    | '/payroll'
     | '/settings'
     | '/workplans'
     | '/employees/new'
@@ -176,6 +186,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/dashboard'
+    | '/payroll'
     | '/settings'
     | '/workplans'
     | '/employees/new'
@@ -193,6 +204,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/register'
     | '/_shell/dashboard'
+    | '/_shell/payroll'
     | '/_shell/settings'
     | '/_shell/workplans'
     | '/_shell/employees/new'
@@ -254,6 +266,13 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof ShellDashboardRouteImport
+      parentRoute: typeof ShellRoute
+    }
+    '/_shell/payroll': {
+      id: '/_shell/payroll'
+      path: '/payroll'
+      fullPath: '/payroll'
+      preLoaderRoute: typeof ShellPayrollRouteImport
       parentRoute: typeof ShellRoute
     }
     '/_shell/settings': {
@@ -324,6 +343,7 @@ declare module '@tanstack/react-router' {
 
 interface ShellRouteChildren {
   ShellDashboardRoute: typeof ShellDashboardRoute
+  ShellPayrollRoute: typeof ShellPayrollRoute
   ShellSettingsRoute: typeof ShellSettingsRoute
   ShellWorkplansRoute: typeof ShellWorkplansRoute
   ShellEmployeesNewRoute: typeof ShellEmployeesNewRoute
@@ -337,6 +357,7 @@ interface ShellRouteChildren {
 
 const ShellRouteChildren: ShellRouteChildren = {
   ShellDashboardRoute: ShellDashboardRoute,
+  ShellPayrollRoute: ShellPayrollRoute,
   ShellSettingsRoute: ShellSettingsRoute,
   ShellWorkplansRoute: ShellWorkplansRoute,
   ShellEmployeesNewRoute: ShellEmployeesNewRoute,

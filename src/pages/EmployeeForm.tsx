@@ -38,6 +38,10 @@ export function EmployeeFormPage({ id }: { id?: string }) {
     department: "",
     job_title: "",
     branch: "",
+    base_salary: 0,
+    bank_account: "",
+    tax_number: "",
+    pension_rate: 0,
   });
   const [errors, setErrors] = useState<Errors>({});
   const [apiError, setApiError] = useState<string | null>(null);
@@ -50,6 +54,10 @@ export function EmployeeFormPage({ id }: { id?: string }) {
         department: existing.data.department,
         job_title: existing.data.job_title,
         branch: existing.data.branch ?? "",
+        base_salary: existing.data.base_salary ?? 0,
+        bank_account: existing.data.bank_account ?? "",
+        tax_number: existing.data.tax_number ?? "",
+        pension_rate: existing.data.pension_rate ?? 0,
       });
     }
   }, [existing.data]);
@@ -84,6 +92,10 @@ export function EmployeeFormPage({ id }: { id?: string }) {
       department: form.department,
       job_title: form.job_title.trim(),
       branch: form.branch?.trim() || null,
+      base_salary: form.base_salary ?? 0,
+      bank_account: form.bank_account?.trim() || null,
+      tax_number: form.tax_number?.trim() || null,
+      pension_rate: form.pension_rate ?? 0,
     });
   }
 
@@ -179,6 +191,48 @@ export function EmployeeFormPage({ id }: { id?: string }) {
                 value={form.branch ?? ""}
                 onChange={(event) => setForm({ ...form, branch: event.target.value })}
                 placeholder="Maseru"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="base-salary">Base Salary (LSL)</Label>
+              <Input
+                id="base-salary"
+                type="number"
+                min={0}
+                step={100}
+                value={form.base_salary ?? 0}
+                onChange={(event) => setForm({ ...form, base_salary: Number(event.target.value) })}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="bank-account">Bank Account</Label>
+              <Input
+                id="bank-account"
+                value={form.bank_account ?? ""}
+                onChange={(event) => setForm({ ...form, bank_account: event.target.value })}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="tax-number">Tax Number</Label>
+              <Input
+                id="tax-number"
+                value={form.tax_number ?? ""}
+                onChange={(event) => setForm({ ...form, tax_number: event.target.value })}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="pension-rate">Pension Rate (%)</Label>
+              <Input
+                id="pension-rate"
+                type="number"
+                min={0}
+                max={100}
+                step={0.5}
+                value={(form.pension_rate ?? 0) * 100}
+                onChange={(event) =>
+                  setForm({ ...form, pension_rate: Number(event.target.value) / 100 })
+                }
               />
             </div>
 

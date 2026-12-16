@@ -25,11 +25,7 @@ export interface RegisterInput {
   job_title: string;
 }
 
-export type WorkplanTaskStatus =
-  | "Not Started"
-  | "In Progress"
-  | "Complete"
-  | "Blocked";
+export type WorkplanTaskStatus = "Not Started" | "In Progress" | "Complete" | "Blocked";
 
 export interface WorkplanTask {
   title: string;
@@ -103,6 +99,10 @@ export interface Employee {
   latest_score?: number | null | undefined;
   branch?: string | null;
   supervisor_id?: number | null;
+  base_salary?: number;
+  bank_account?: string | null;
+  tax_number?: string | null;
+  pension_rate?: number;
 }
 
 export interface DimensionScore {
@@ -184,12 +184,7 @@ export interface FeedbackAggregate {
 
 export type RaciCode = "R" | "A" | "C" | "I";
 export type RaciStage =
-  | "workplan"
-  | "report"
-  | "self_eval"
-  | "supervisor_eval"
-  | "hr_finalize"
-  | "incentive";
+  "workplan" | "report" | "self_eval" | "supervisor_eval" | "hr_finalize" | "incentive";
 export interface RaciRow {
   role: string;
   code: RaciCode | null;
@@ -231,12 +226,60 @@ export interface EmployeeInput {
   job_title: string;
   branch?: string | null;
   supervisor_id?: number | null;
+  base_salary?: number;
+  bank_account?: string | null;
+  tax_number?: string | null;
+  pension_rate?: number;
 }
 
 export interface Settings {
   firm_name: string;
   deployment_mode: "local" | "lan" | "cloud";
   server_url?: string | null;
+}
+
+export interface PayrollItem {
+  id: number;
+  payroll_run_id: number;
+  employee_id: number;
+  evaluation_id: number | null;
+  base_salary: number;
+  performance_score: number | null;
+  bonus_percentage: number | null;
+  bonus_amount: number | null;
+  allowances: number;
+  gross_pay: number;
+  paye_tax: number;
+  pension: number;
+  other_deductions: number;
+  net_pay: number;
+  status: string;
+}
+
+export interface PayrollRun {
+  id: number;
+  period: string;
+  status: string;
+  created_by: string;
+  created_at: string;
+  processed_at: string | null;
+  items: PayrollItem[];
+}
+
+export interface Payslip {
+  company_name: string;
+  employee_id: number;
+  employee_name: string;
+  department: string;
+  period: string;
+  item: PayrollItem;
+}
+
+export interface PayrollSummary {
+  gross_pay: number;
+  paye_tax: number;
+  pension: number;
+  net_pay: number;
 }
 
 export interface EvaluationInput {

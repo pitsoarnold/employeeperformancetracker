@@ -29,6 +29,11 @@ export function DashboardPage() {
     queryKey: queryKeys.workflowPending,
     queryFn: api.getPendingWorkflow,
   });
+  const myPayslips = useQuery({
+    queryKey: queryKeys.myPayslips,
+    queryFn: api.getMyPayslips,
+    enabled: user?.role === "employee",
+  });
 
   const recent = (employees.data ?? []).slice(0, 5);
 
@@ -143,6 +148,23 @@ export function DashboardPage() {
           </Button>
         ) : null}
       </Card>
+
+      {user?.role === "employee" ? (
+        <Card className="p-4">
+          <h3 className="font-semibold">My payslips</h3>
+          {(myPayslips.data ?? []).length === 0 ? (
+            <p className="text-muted-foreground mt-1 text-sm">No payslips available yet.</p>
+          ) : (
+            <ul className="mt-2 space-y-1 text-sm">
+              {(myPayslips.data ?? []).map((payslip) => (
+                <li key={payslip.item.id}>
+                  {payslip.period} — Net LSL {payslip.item.net_pay.toLocaleString()}
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      ) : null}
 
       <Card className="p-6">
         <div className="flex items-center justify-between">

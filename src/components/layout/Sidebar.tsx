@@ -1,5 +1,13 @@
 ﻿import { Link } from "@tanstack/react-router";
-import { ClipboardCheck, LayoutDashboard, ListChecks, LogOut, Users, X } from "lucide-react";
+import {
+  ClipboardCheck,
+  LayoutDashboard,
+  ListChecks,
+  LogOut,
+  Users,
+  X,
+  Wallet,
+} from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -35,6 +43,9 @@ export function Sidebar({ open, onClose, onLogout }: SidebarProps) {
             icon: ClipboardCheck,
           },
         ]
+      : []),
+    ...(role === "admin" || role === "hr"
+      ? [{ to: "/payroll", label: "Payroll", icon: Wallet }]
       : []),
     ...(role === "admin" ? [{ to: "/settings", label: "Settings", icon: Settings }] : []),
   ];

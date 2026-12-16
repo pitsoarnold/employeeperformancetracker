@@ -22,6 +22,8 @@ import type {
   RegisterInput,
   Workplan,
   WorkplanInput,
+  PayrollRun,
+  Payslip,
 } from "@/types";
 import * as mock from "./mock";
 
@@ -242,13 +244,33 @@ export const api = {
   },
 
   getRaci: () => request<RaciMatrix>("/raci"),
-  getRaciForStage: (stage: RaciStage) =>
-    request<RaciRow[]>(`/raci/${stage}`),
+  getRaciForStage: (stage: RaciStage) => request<RaciRow[]>(`/raci/${stage}`),
   getIncentive: (evaluationId: string) =>
     request<IncentiveResult>(`/evaluations/${evaluationId}/incentive`),
   getSettings: () => request<Settings>("/settings"),
   updateSettings: (settings: Settings) =>
     request<Settings>("/settings", { method: "PUT", body: settings }),
+  listPayrollRuns: () => request<PayrollRun[]>("/payroll/runs"),
+  generatePayrollRun: (period: string) =>
+    request<PayrollRun>("/payroll/runs", { method: "POST", body: { period } }),
+  getPayrollRun: (id: number) => request<PayrollRun>(`/payroll/runs/${id}`),
+  processPayrollRun: (id: number) =>
+    request<PayrollRun>(`/payroll/runs/${id}/process`, { method: "POST" }),
+  markPayrollRunPaid: (id: number) =>
+    request<PayrollRun>(`/payroll/runs/${id}/mark-paid`, { method: "POST" }),
+  getMyPayslips: () => request<Payslip[]>("/payroll/my-payslips"),
+  getPayslip: (itemId: number) => request<Payslip>(`/payroll/items/${itemId}/payslip`),
+  downloadPayrollCsv: async (runId: number) => {
+    const blob = await request<Blob>(`/payroll/runs/${runId}/export.csv`, { raw: true });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `payroll-run-${runId}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  },
 };
 
 export const queryKeys = {
@@ -265,4 +287,7 @@ export const queryKeys = {
   raci: ["raci"] as const,
   raciStage: (stage: RaciStage) => ["raci", stage] as const,
   incentive: (id: string) => ["evaluations", id, "incentive"] as const,
+  payrollRuns: ["payroll", "runs"] as const,
+  payrollRun: (id: number) => ["payroll", "runs", id] as const,
+  myPayslips: ["payroll", "my-payslips"] as const,
 };
