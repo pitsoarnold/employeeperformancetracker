@@ -31,6 +31,10 @@ class Employee(Base):
     is_active = Column(Boolean, default=True)  # soft delete
     branch = Column(String, nullable=True, index=True)
     supervisor_id = Column(Integer, ForeignKey("admin_users.id"), nullable=True, index=True)
+    base_salary = Column(Float, nullable=False, default=0.0, server_default="0")
+    bank_account = Column(String, nullable=True)
+    tax_number = Column(String, nullable=True)
+    pension_rate = Column(Float, nullable=False, default=0.0, server_default="0")
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
@@ -116,6 +120,43 @@ class Feedback(Base):
 
     evaluation = relationship("Evaluation", back_populates="feedback")
     reviewer = relationship("AdminUser")
+
+
+class PayrollRun(Base):
+    __tablename__ = "payroll_runs"
+
+    id = Column(Integer, primary_key=True, index=True)
+    period = Column(String, nullable=False, index=True)
+    status = Column(String, nullable=False, default="Draft", server_default="Draft")
+    created_by = Column(String, nullable=False)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    processed_at = Column(DateTime(timezone=True), nullable=True)
+
+    items = relationship("PayrollItem", back_populates="payroll_run", cascade="all, delete-orphan")
+
+
+class PayrollItem(Base):
+    __tablename__ = "payroll_items"
+
+    id = Column(Integer, primary_key=True, index=True)
+    payroll_run_id = Column(Integer, ForeignKey("payroll_runs.id", ondelete="CASCADE"), nullable=False, index=True)
+    employee_id = Column(Integer, ForeignKey("employees.id"), nullable=False, index=True)
+    evaluation_id = Column(Integer, ForeignKey("evaluations.id"), nullable=True, index=True)
+    base_salary = Column(Float, nullable=False)
+    performance_score = Column(Float, nullable=True)
+    bonus_percentage = Column(Float, nullable=True)
+    bonus_amount = Column(Float, nullable=True)
+    allowances = Column(Float, nullable=False, default=0.0)
+    gross_pay = Column(Float, nullable=False)
+    paye_tax = Column(Float, nullable=False, default=0.0)
+    pension = Column(Float, nullable=False, default=0.0)
+    other_deductions = Column(Float, nullable=False, default=0.0)
+    net_pay = Column(Float, nullable=False)
+    status = Column(String, nullable=False, default="Draft", server_default="Draft")
+
+    payroll_run = relationship("PayrollRun", back_populates="items")
+    employee = relationship("Employee")
+    evaluation = relationship("Evaluation")
 
 class DimensionScore(Base):
     __tablename__ = "dimension_scores"

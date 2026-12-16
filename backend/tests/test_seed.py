@@ -46,6 +46,14 @@ def test_seed_script_populates_eleven_client_records(db_session):
     assert mathabiso is not None
     assert verify_password("password", mathabiso.hashed_password)
     assert db_session.query(models.Workplan).count() >= 2
+    rapholo_employee = db_session.query(models.Employee).filter(models.Employee.email == "mathabiso.rapholo@wps.com").first()
+    assert rapholo_employee.base_salary == 18000
+    assert rapholo_employee.pension_rate == 0.05
+    payroll_run = db_session.query(models.PayrollRun).first()
+    assert payroll_run is not None
+    assert db_session.query(models.PayrollItem).filter(
+        models.PayrollItem.payroll_run_id == payroll_run.id
+    ).count() == 11
 
     for evaluation in db_session.query(models.Evaluation).all():
         assert evaluation.status == "Completed"

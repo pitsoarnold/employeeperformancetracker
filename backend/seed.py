@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 from app import crud, models, schemas
 from app.database import Base, SessionLocal, engine
 from app.security import get_password_hash
+from app.payroll import generate_payroll_run
 
 
 CLIENT_EMPLOYEES = [
@@ -71,6 +72,20 @@ DIMENSIONS = [
     "Creativity and Innovation",
 ]
 
+SEED_SALARIES = {
+    "mathabiso.rapholo@wps.com": 18000.0,
+    "manako.monare@wps.com": 17500.0,
+    "matseliso.mosoloane@wps.com": 14000.0,
+    "tebello.moeketsi@wps.com": 13000.0,
+    "tsepo.mojela@wps.com": 14000.0,
+    "manthateng.mako@wps.com": 16000.0,
+    "pulane.seetane@wps.com": 13500.0,
+    "moleboheng.moorosi@wps.com": 13000.0,
+    "mahlomola.matete@wps.com": 17000.0,
+    "mabafokeng.motaung@wps.com": 12000.0,
+    "tlhao.ntsoane@wps.com": 12500.0,
+}
+
 SEED_PASSWORD = "password"
 
 
@@ -110,6 +125,10 @@ def seed_demo_data(db: Session) -> dict:
     if old_samples:
         db.flush()
 
+    for payroll_run in db.query(models.PayrollRun).filter(models.PayrollRun.created_by == "WPS client seed").all():
+        db.delete(payroll_run)
+    db.flush()
+
     for user in db.query(models.AdminUser).filter(models.AdminUser.email.like("employee%@wps.com")).all():
         feedback_count = db.query(models.Feedback).filter(models.Feedback.reviewer_id == user.id).count() if hasattr(models, "Feedback") else 0
         if feedback_count:
@@ -148,6 +167,8 @@ def seed_demo_data(db: Session) -> dict:
 
         employee.branch = "Maseru"
         employee.supervisor_id = supervisor.id
+        employee.base_salary = SEED_SALARIES.get(email, 0.0)
+        employee.pension_rate = 0.05
 
         employee_account = db.query(models.AdminUser).filter(models.AdminUser.email == email).first()
         if employee_account is None:
@@ -257,6 +278,8 @@ def seed_demo_data(db: Session) -> dict:
             )
             db.add(plan)
 
+    db.flush()
+    generate_payroll_run(db, date.today().strftime("%Y-%m"), "WPS client seed")
     db.commit()
     return seeded
 

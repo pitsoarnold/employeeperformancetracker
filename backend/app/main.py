@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import inspect, text
 from app.database import engine, Base, SessionLocal
-from app.routers import auth, employees, evaluations, dashboard, reports, workplans, performance, raci, settings
+from app.routers import auth, employees, evaluations, dashboard, reports, workplans, performance, raci, settings, payroll
 from app import models, crud
 
 # Create tables
@@ -41,6 +41,14 @@ with engine.begin() as connection:
         connection.execute(text("ALTER TABLE employees ADD COLUMN branch TEXT"))
     if "supervisor_id" not in employee_columns:
         connection.execute(text("ALTER TABLE employees ADD COLUMN supervisor_id INTEGER"))
+    if "base_salary" not in employee_columns:
+        connection.execute(text("ALTER TABLE employees ADD COLUMN base_salary REAL NOT NULL DEFAULT 0"))
+    if "bank_account" not in employee_columns:
+        connection.execute(text("ALTER TABLE employees ADD COLUMN bank_account TEXT"))
+    if "tax_number" not in employee_columns:
+        connection.execute(text("ALTER TABLE employees ADD COLUMN tax_number TEXT"))
+    if "pension_rate" not in employee_columns:
+        connection.execute(text("ALTER TABLE employees ADD COLUMN pension_rate REAL NOT NULL DEFAULT 0"))
     connection.execute(text(
         "CREATE TABLE IF NOT EXISTS settings "
         "(id INTEGER PRIMARY KEY, firm_name VARCHAR NOT NULL DEFAULT 'WPS', "
@@ -104,6 +112,7 @@ app.include_router(workplans.router)
 app.include_router(performance.router)
 app.include_router(raci.router)
 app.include_router(settings.router)
+app.include_router(payroll.router)
 
 @app.get("/")
 def root():

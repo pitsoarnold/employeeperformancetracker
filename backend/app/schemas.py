@@ -58,6 +58,10 @@ class EmployeeBase(BaseModel):
     job_title: str
     branch: Optional[str] = None
     supervisor_id: Optional[int] = None
+    base_salary: float = 0.0
+    bank_account: Optional[str] = None
+    tax_number: Optional[str] = None
+    pension_rate: float = 0.0
 
 class EmployeeCreate(EmployeeBase):
     pass
@@ -69,6 +73,10 @@ class EmployeeUpdate(BaseModel):
     job_title: Optional[str] = None
     branch: Optional[str] = None
     supervisor_id: Optional[int] = None
+    base_salary: Optional[float] = None
+    bank_account: Optional[str] = None
+    tax_number: Optional[str] = None
+    pension_rate: Optional[float] = None
 
 class EmployeeOut(EmployeeBase):
     id: int
@@ -227,6 +235,55 @@ class WorkplanOut(BaseModel):
     tasks: List[WorkplanTask]
     created_at: datetime
     report: Optional[ReportOut] = None
+
+class PayrollRunCreate(BaseModel):
+    period: str = Field(..., pattern=r"^\d{4}-\d{2}$")
+
+class PayrollItemOut(BaseModel):
+    id: int
+    payroll_run_id: int
+    employee_id: int
+    evaluation_id: Optional[int] = None
+    base_salary: float
+    performance_score: Optional[float] = None
+    bonus_percentage: Optional[float] = None
+    bonus_amount: Optional[float] = None
+    allowances: float
+    gross_pay: float
+    paye_tax: float
+    pension: float
+    other_deductions: float
+    net_pay: float
+    status: str
+
+    class Config:
+        from_attributes = True
+
+class PayrollRunOut(BaseModel):
+    id: int
+    period: str
+    status: str
+    created_by: str
+    created_at: datetime
+    processed_at: Optional[datetime] = None
+    items: List[PayrollItemOut] = []
+
+    class Config:
+        from_attributes = True
+
+class PayrollSummary(BaseModel):
+    gross_pay: float
+    paye_tax: float
+    pension: float
+    net_pay: float
+
+class PayslipOut(BaseModel):
+    company_name: str
+    employee_id: int
+    employee_name: str
+    department: str
+    period: str
+    item: PayrollItemOut
 
 class PerformanceOverview(BaseModel):
     employee_id: int
