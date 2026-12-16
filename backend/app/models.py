@@ -35,6 +35,8 @@ class Employee(Base):
     bank_account = Column(String, nullable=True)
     tax_number = Column(String, nullable=True)
     pension_rate = Column(Float, nullable=False, default=0.0, server_default="0")
+    sync_id = Column(String, nullable=True, index=True)
+    is_deleted = Column(Boolean, nullable=False, default=False, server_default="0")
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), onupdate=func.now())
 
@@ -50,6 +52,7 @@ class Settings(Base):
     firm_name = Column(String, nullable=False, default="WPS")
     deployment_mode = Column(String, nullable=False, default="local")
     server_url = Column(String, nullable=True)
+    last_sync_at = Column(DateTime(timezone=True), nullable=True)
 
 
 class Workplan(Base):
@@ -61,6 +64,9 @@ class Workplan(Base):
     period = Column(String, nullable=False)
     tasks = Column(JSON, nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+    sync_id = Column(String, nullable=True, index=True)
+    is_deleted = Column(Boolean, nullable=False, default=False, server_default="0")
 
     employee = relationship("Employee", back_populates="workplans")
     report = relationship("Report", back_populates="workplan", uselist=False, cascade="all, delete-orphan")
@@ -74,6 +80,9 @@ class Report(Base):
     summary = Column(Text, nullable=False)
     completed_tasks = Column(JSON, nullable=False)
     submitted_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+    sync_id = Column(String, nullable=True, index=True)
+    is_deleted = Column(Boolean, nullable=False, default=False, server_default="0")
 
     workplan = relationship("Workplan", back_populates="report")
 
@@ -100,6 +109,9 @@ class Evaluation(Base):
     employee_self_rating = Column(JSON, nullable=True)
     supervisor_rating = Column(JSON, nullable=True)
     hr_final_rating = Column(JSON, nullable=True)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+    sync_id = Column(String, nullable=True, index=True)
+    is_deleted = Column(Boolean, nullable=False, default=False, server_default="0")
 
     employee = relationship("Employee", back_populates="evaluations")
     dimensions = relationship("DimensionScore", back_populates="evaluation", cascade="all, delete-orphan")
@@ -117,6 +129,9 @@ class Feedback(Base):
     ratings = Column(JSON, nullable=False)
     comment = Column(Text, nullable=True)
     submitted_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+    sync_id = Column(String, nullable=True, index=True)
+    is_deleted = Column(Boolean, nullable=False, default=False, server_default="0")
 
     evaluation = relationship("Evaluation", back_populates="feedback")
     reviewer = relationship("AdminUser")
@@ -131,6 +146,9 @@ class PayrollRun(Base):
     created_by = Column(String, nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     processed_at = Column(DateTime(timezone=True), nullable=True)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+    sync_id = Column(String, nullable=True, index=True)
+    is_deleted = Column(Boolean, nullable=False, default=False, server_default="0")
 
     items = relationship("PayrollItem", back_populates="payroll_run", cascade="all, delete-orphan")
 
@@ -153,10 +171,39 @@ class PayrollItem(Base):
     other_deductions = Column(Float, nullable=False, default=0.0)
     net_pay = Column(Float, nullable=False)
     status = Column(String, nullable=False, default="Draft", server_default="Draft")
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+    sync_id = Column(String, nullable=True, index=True)
+    is_deleted = Column(Boolean, nullable=False, default=False, server_default="0")
 
     payroll_run = relationship("PayrollRun", back_populates="items")
     employee = relationship("Employee")
     evaluation = relationship("Evaluation")
+
+
+class SyncLog(Base):
+    __tablename__ = "sync_logs"
+
+    id = Column(Integer, primary_key=True, index=True)
+    at = Column(DateTime(timezone=True), server_default=func.now())
+    direction = Column(String, nullable=False)
+    records_pushed = Column(Integer, nullable=False, default=0)
+    records_pulled = Column(Integer, nullable=False, default=0)
+    conflicts = Column(Integer, nullable=False, default=0)
+    status = Column(String, nullable=False, default="ok")
+    message = Column(Text, nullable=True)
+
+
+class SyncConflict(Base):
+    __tablename__ = "sync_conflicts"
+
+    id = Column(Integer, primary_key=True, index=True)
+    entity = Column(String, nullable=False)
+    sync_id = Column(String, nullable=False, index=True)
+    local_updated_at = Column(DateTime(timezone=True), nullable=True)
+    remote_updated_at = Column(DateTime(timezone=True), nullable=True)
+    resolution = Column(String, nullable=False)
+    resolved_at = Column(DateTime(timezone=True), server_default=func.now())
+
 
 class DimensionScore(Base):
     __tablename__ = "dimension_scores"
@@ -167,5 +214,8 @@ class DimensionScore(Base):
     score = Column(Float, nullable=False)  # 1.0-5.0
     comment = Column(Text, nullable=True)
     weight = Column(Float, default=1.0, nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+    sync_id = Column(String, nullable=True, index=True)
+    is_deleted = Column(Boolean, nullable=False, default=False, server_default="0")
 
     evaluation = relationship("Evaluation", back_populates="dimensions")

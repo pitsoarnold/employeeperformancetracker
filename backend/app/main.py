@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import inspect, text
 from app.database import engine, Base, SessionLocal
-from app.routers import auth, employees, evaluations, dashboard, reports, workplans, performance, raci, settings, payroll
+from app.routers import auth, employees, evaluations, dashboard, reports, workplans, performance, raci, settings, payroll, sync
 from app import models, crud
 
 # Create tables
@@ -49,11 +49,29 @@ with engine.begin() as connection:
         connection.execute(text("ALTER TABLE employees ADD COLUMN tax_number TEXT"))
     if "pension_rate" not in employee_columns:
         connection.execute(text("ALTER TABLE employees ADD COLUMN pension_rate REAL NOT NULL DEFAULT 0"))
+    if "sync_id" not in employee_columns:
+        connection.execute(text("ALTER TABLE employees ADD COLUMN sync_id TEXT"))
+    if "is_deleted" not in employee_columns:
+        connection.execute(text("ALTER TABLE employees ADD COLUMN is_deleted BOOLEAN NOT NULL DEFAULT 0"))
+    for table_name in [
+        "workplans", "reports", "evaluations", "dimension_scores",
+        "feedback", "payroll_runs", "payroll_items",
+    ]:
+        columns = {column["name"] for column in inspect(engine).get_columns(table_name)}
+        if "sync_id" not in columns:
+            connection.execute(text(f"ALTER TABLE {table_name} ADD COLUMN sync_id TEXT"))
+        if "is_deleted" not in columns:
+            connection.execute(text(f"ALTER TABLE {table_name} ADD COLUMN is_deleted BOOLEAN NOT NULL DEFAULT 0"))
+        if "updated_at" not in columns:
+            connection.execute(text(f"ALTER TABLE {table_name} ADD COLUMN updated_at DATETIME"))
     connection.execute(text(
         "CREATE TABLE IF NOT EXISTS settings "
         "(id INTEGER PRIMARY KEY, firm_name VARCHAR NOT NULL DEFAULT 'WPS', "
-        "deployment_mode VARCHAR NOT NULL DEFAULT 'local', server_url VARCHAR)"
+        "deployment_mode VARCHAR NOT NULL DEFAULT 'local', server_url VARCHAR, last_sync_at DATETIME)"
     ))
+    settings_columns = {column["name"] for column in inspect(engine).get_columns("settings")}
+    if "last_sync_at" not in settings_columns:
+        connection.execute(text("ALTER TABLE settings ADD COLUMN last_sync_at DATETIME"))
     with SessionLocal() as db:
         if db.query(models.Settings).filter(models.Settings.id == 1).first() is None:
             db.add(models.Settings(id=1, firm_name="WPS", deployment_mode="local", server_url=None))
@@ -113,6 +131,7 @@ app.include_router(performance.router)
 app.include_router(raci.router)
 app.include_router(settings.router)
 app.include_router(payroll.router)
+app.include_router(sync.router)
 
 @app.get("/")
 def root():

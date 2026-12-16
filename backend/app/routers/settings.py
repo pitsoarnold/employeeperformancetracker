@@ -42,6 +42,8 @@ def update_settings(
 ):
     if current_user.role != "admin":
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only administrators can update settings")
+    if update.server_url and not update.server_url.startswith(("http://", "https://")):
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="Server URL must use http or https")
     settings = get_settings_row(db)
     settings.firm_name = update.firm_name
     settings.deployment_mode = update.deployment_mode

@@ -3,6 +3,7 @@ from sqlalchemy import func
 from typing import List, Optional
 from app import models, schemas
 from app.security import get_password_hash  # <-- Changed import
+from uuid import uuid4  # <-- Changed import
 
 # ---------- User (Admin) ----------
 def get_user_by_email(db: Session, email: str):
@@ -37,7 +38,7 @@ def get_employees(db: Session, skip: int = 0, limit: int = 100):
     return db.query(models.Employee).filter(models.Employee.is_active == True).offset(skip).limit(limit).all()
 
 def create_employee(db: Session, employee: schemas.EmployeeCreate):
-    db_employee = models.Employee(**employee.dict())
+    db_employee = models.Employee(**employee.dict(), sync_id=str(uuid4()))
     db.add(db_employee)
     db.commit()
     db.refresh(db_employee)
@@ -47,6 +48,8 @@ def update_employee(db: Session, employee_id: int, employee_update: schemas.Empl
     db_employee = get_employee(db, employee_id)
     if not db_employee:
         return None
+    if not db_employee.sync_id:
+        db_employee.sync_id = str(uuid4())
     update_data = employee_update.dict(exclude_unset=True)
     for key, value in update_data.items():
         setattr(db_employee, key, value)
@@ -96,6 +99,7 @@ def create_evaluation(db: Session, eval_data: schemas.EvaluationCreate, created_
         created_by=created_by,
         supervisor_id=supervisor_id,
         status=models.EvaluationStatus.DRAFT.value,
+        sync_id=str(uuid4()),
     )
     db.add(db_eval)
     db.flush()  # to get the evaluation id
