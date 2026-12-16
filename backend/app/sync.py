@@ -70,7 +70,11 @@ def push_changes(db: Session, server_url: str = "") -> dict:
             if not getattr(row, "sync_id", None):
                 row.sync_id = str(uuid4())
             updated_at = getattr(row, "updated_at", None)
-            if since is not None and updated_at is not None and updated_at.replace(tzinfo=timezone.utc) <= since:
+            if since is not None and updated_at is not None:
+                since_naive = since.replace(tzinfo=None) if getattr(since, "tzinfo", None) else since
+                updated_naive = updated_at.replace(tzinfo=None) if getattr(updated_at, "tzinfo", None) else updated_at
+                if updated_naive <= since_naive:
+                    continue
                 continue
             payload = serialize_entity(row)
             existing_index = next(
