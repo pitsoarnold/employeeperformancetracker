@@ -1,3 +1,9 @@
+import sys as _sys
+from pathlib import Path as _Path
+_backend_root = str(_Path(__file__).resolve().parents[1])
+if _backend_root not in _sys.path:
+    _sys.path.insert(0, _backend_root)
+
 import os
 
 from fastapi import FastAPI
