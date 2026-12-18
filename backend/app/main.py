@@ -96,6 +96,22 @@ def seed_admin():
 
 seed_admin()
 
+# ---- Seed client demo data if DB is empty (Render free tier is ephemeral) ----
+try:
+    import sys as _sys
+    from pathlib import Path as _Path
+    _sys.path.insert(0, str(_Path(__file__).resolve().parents[1]))
+    from seed import seed_demo_data as _seed_demo_data
+
+    with SessionLocal() as _seed_db:
+        if _seed_db.query(models.Employee).count() == 0:
+            _counts = _seed_demo_data(_seed_db)
+            print("Client demo data seeded:", _counts)
+        else:
+            print("Client demo data already present - skipping seed.")
+except Exception as _e:
+    print(f"Client demo seed skipped: {_e}")
+
 app = FastAPI(title="Employee Performance Tracker API")
 
 # CORS configuration
